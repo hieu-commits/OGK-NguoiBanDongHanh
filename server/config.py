@@ -26,12 +26,14 @@ def _load_or_init_env() -> None:
             os.environ.setdefault(k.strip(), v.strip())
 
     changed = False
-    if "OGK_HMAC_SECRET" not in os.environ:
+    existing["OGK_HMAC_SECRET"] = os.environ.get("OGK_HMAC_SECRET", existing.get("OGK_HMAC_SECRET", ""))
+    if not os.environ.get("OGK_HMAC_SECRET"):
         val = secrets.token_hex(32)
         os.environ["OGK_HMAC_SECRET"] = val
         existing["OGK_HMAC_SECRET"] = val
         changed = True
-    if "OGK_MASTER_KEY" not in os.environ:
+    existing["OGK_MASTER_KEY"] = os.environ.get("OGK_MASTER_KEY", existing.get("OGK_MASTER_KEY", ""))
+    if not os.environ.get("OGK_MASTER_KEY"):
         val = base64.urlsafe_b64encode(secrets.token_bytes(32)).decode("ascii")
         os.environ["OGK_MASTER_KEY"] = val
         existing["OGK_MASTER_KEY"] = val
