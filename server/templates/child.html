@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Máy của Trẻ — Người Bạn Đồng Hành (OGK)</title>
+  <link rel="stylesheet" href="/static/style.css?v=2" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container" style="max-width:960px;">
+    <!-- Top Banner -->
+    <div class="top-banner">
+      <div class="brand-wrap">
+        <div class="brand-orb"></div>
+        <div>
+          <h1 class="brand-title">Người Bạn Đồng Hành</h1>
+          <p class="brand-sub">Kiểm soát máy tính cho trẻ — Minh bạch &amp; Đồng thuận</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill-public"><span class="dot-green"></span> Đang chạy công khai</span>
+        <div class="nav-switch">
+          {% if can_switch_parent %}
+            <a href="/parent">App Phụ huynh</a>
+          {% endif %}
+          <a href="/child" class="active">Máy của Trẻ (Agent)</a>
+        </div>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.16); color:#fff; border:none;" onclick="logout()">Đăng xuất</button>
+      </div>
+    </div>
+
+    <!-- Child Agent Frame (khớp prototype) -->
+    <div class="child-shell">
+      <div class="child-topbar">
+        <div style="display:flex; align-items:center; gap:10px; font-weight:700;">
+          <span style="width:16px; height:16px; border-radius:50%; background:#f59e0b; display:inline-block;"></span>
+          Người Bạn Đồng Hành — đang chạy
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="pill-public"><span class="dot-green"></span> Công khai</span>
+          <button class="btn btn-sm" style="background:#fff; color:var(--teal-dark); border:none;" onclick="openModal('modalWhat')">Phần mềm này làm gì?</button>
+        </div>
+      </div>
+
+      <div class="child-body">
+        <h2 style="margin:0; font-size:1.65rem;" id="childHello">Xin chào 👋</h2>
+        <div id="todayDateText" style="color:var(--muted); font-size:0.9rem; margin-top:4px;"></div>
+
+        <!-- Donut Chart + Remaining Time -->
+        <div class="donut-row">
+          <div class="donut-box">
+            <canvas id="childDonut" width="140" height="140"></canvas>
+            <div class="donut-center">
+              <strong id="donutRemain">--</strong>
+              <span>còn lại hôm nay</span>
+            </div>
+          </div>
+          <div style="flex:1; min-width:220px;">
+            <h3 style="margin:0 0 6px;">Thời gian dùng máy hôm nay</h3>
+            <p id="quotaExplain" style="margin:0 0 10px; color:var(--muted); font-size:0.94rem;">Đang tải...</p>
+            <div class="donut-legend" style="display:flex; gap:16px; font-size:0.84rem; color:var(--muted);">
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--teal);margin-right:4px;"></span>Đã dùng</span>
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#e5ecea;margin-right:4px;"></span>Còn lại</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- HÔM NAY CON ĐƯỢC DÙNG -->
+        <h4 style="margin:0 0 10px; font-size:0.84rem; letter-spacing:0.6px; color:var(--muted);">HÔM NAY CON ĐƯỢC DÙNG</h4>
+        <div id="childAllowedCards"></div>
+
+        <!-- Action Buttons (NT3 & NT5) -->
+        <div class="child-actions" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px;">
+          <button class="btn btn-primary" onclick="openModal('modalExtraTime')">✋ Xin thêm giờ</button>
+          <button class="btn" onclick="openModal('modalWrongBlock')">🌐 Con nghĩ trang này bị chặn nhầm</button>
+          <button class="btn" onclick="openChildReport()">📊 Báo cáo của con &amp; Nhật ký luật</button>
+        </div>
+
+        <!-- My Recent Requests Status -->
+        <div style="margin-top:20px;">
+          <h4 style="margin:0 0 8px; font-size:0.84rem; color:var(--muted);">PHẢN HỒI YÊU CẦU CỦA CON (NT3)</h4>
+          <div id="childReqHistory"></div>
+        </div>
+
+        <!-- TÌNH HUỐNG DEMO CHO SINH VIÊN (khớp image_4f0b85.jpg) -->
+        <div style="margin-top:22px; padding-top:16px; border-top:1px dashed var(--border);">
+          <div style="font-size:0.8rem; font-weight:700; color:var(--muted); margin-bottom:10px;">
+            🧪 TÌNH HUỐNG DEMO CHO SINH VIÊN (BẤM THỬ NGUYÊN TẮC NT4 &amp; ÂN HẠN 60s)
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-sm" onclick="demoBlockApp()">Mở 1 app ngoài giờ / bị chặn SHA-256 →</button>
+            <button class="btn btn-sm" onclick="demoTimeUp()">Hết giờ dùng máy (Ân hạn 60s lưu bài) →</button>
+            <button class="btn btn-sm" onclick="demoBlockWeb()">Thử vào web bị chặn (DNS 127.0.0.1:53) →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Phần mềm này làm gì? (NT1, NT2, NT5, NT6) -->
+  <div id="modalWhat" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">Phần mềm "Người Bạn Đồng Hành" làm gì?</h3>
+      <p style="font-size:0.9rem;">Phần mềm này do ba/mẹ cài đặt công khai cùng với sự đồng ý của con để giúp con cân bằng giữa học tập, nghỉ ngơi và giải trí an toàn.</p>
+      <ul style="font-size:0.88rem; padding-left:18px;">
+        <li><strong>Những gì phần mềm CÓ làm:</strong> Đếm thời gian sử dụng máy, nhắc con trước 10/5/1 phút khi sắp hết giờ, chặn trang web không phù hợp qua DNS an toàn và bật SafeSearch.</li>
+        <li><strong>Những gì phần mềm KHÔNG BAO GIỜ làm (NT2):</strong> Không chụp màn hình, không ghi lại phím gõ, không đọc tin nhắn/email, không lưu đường dẫn URL chi tiết, không chạy ẩn.</li>
+        <li><strong>Quyền của con (NT3 &amp; NT5):</strong> Con luôn xem được cùng báo cáo như ba/mẹ, xem lịch sử thay đổi luật, và có thể bấm "Xin thêm giờ" hoặc báo trang bị chặn nhầm.</li>
+        <li><strong>An toàn tuyệt đối (NT6):</strong> Tổng đài bảo vệ trẻ em <strong>111</strong> và các trang trường học luôn được mở miễn phí, không bao giờ bị chặn.</li>
+      </ul>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+        {% for d in permanent_allowlist %}<span class="pill pill-open">{{ d }}</span>{% endfor %}
+      </div>
+      <p id="consentDateModal" style="font-size:0.82rem; color:var(--muted);"></p>
+      <p style="font-size:0.8rem; color:var(--muted);"><strong>Tác giả đồ án:</strong> Huỳnh Nhật Hiếu — MSSV: 24810205 (HCMUS)</p>
+      <button class="btn btn-primary" onclick="closeModal('modalWhat')">Con đã hiểu</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Xin thêm giờ -->
+  <div id="modalExtraTime" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">✋ Xin thêm giờ với ba/mẹ</h3>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.85rem; font-weight:600;">Con muốn xin thêm (phút):</label>
+        <input type="number" id="reqMins" value="20" min="5" max="120" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.85rem; font-weight:600;">Lý do của con:</label>
+        <textarea id="reqReason" rows="3" placeholder="Ví dụ: Con cần hoàn thành bài thuyết trình nhóm môn Khoa học."></textarea>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="closeModal('modalExtraTime')">Hủy</button>
+        <button class="btn btn-primary" onclick="submitChildReq('extra_time')">Gửi tới ba/mẹ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Báo trang bị chặn nhầm -->
+  <div id="modalWrongBlock" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">🌐 Con nghĩ trang này bị chặn nhầm</h3>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.85rem; font-weight:600;">Tên trang web (tên miền):</label>
+        <input type="text" id="wrongDomain" placeholder="Ví dụ: social-forum-demo.example" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.85rem; font-weight:600;">Vì sao con cần vào trang này?</label>
+        <textarea id="wrongReason" rows="3" placeholder="Ví dụ: Đây là trang tài liệu thầy cô gửi cho bài tập nhóm."></textarea>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="closeModal('modalWrongBlock')">Hủy</button>
+        <button class="btn btn-primary" onclick="submitChildReq('unblock_domain')">Gửi đề nghị mở</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Báo cáo của con ("Hôm nay em đã dùng gì" + Audit Log - NT5) -->
+  <div id="modalChildReport" class="modal-backdrop">
+    <div class="modal-box" style="max-width:680px;">
+      <h3 style="margin-top:0;">📊 Hôm nay em đã dùng gì? (Báo cáo minh bạch)</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">Đây là cùng bộ số liệu mà ba/mẹ nhìn thấy trên App Phụ huynh.</p>
+      <div id="childReportContent"></div>
+      <h4 style="margin:16px 0 8px;">📜 Nhật ký thay đổi luật của ba/mẹ (NT5)</h4>
+      <div id="childAuditContent" style="max-height:220px; overflow-y:auto;"></div>
+      <div style="text-align:right; margin-top:14px;">
+        <button class="btn btn-primary" onclick="closeModal('modalChildReport')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Giải thích minh bạch khi chặn / Hết giờ (NT4) -->
+  <div id="modalNT4" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="nt4Title" style="margin-top:0; color:var(--teal-dark);"></h3>
+      <p id="nt4Body" style="font-size:0.92rem;"></p>
+      <div id="nt4Extra" style="background:#f2f7f6; padding:10px 12px; border-radius:10px; font-size:0.84rem; margin-bottom:14px;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="btn" id="nt4ActionBtn" style="display:none;"></button>
+        <button class="btn btn-primary" onclick="closeModal('modalNT4')">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <footer style="text-align:center; padding:14px 12px 24px; color:var(--muted); font-size:0.82rem;">OGK — Người Bạn Đồng Hành · Thực hiện: <strong>Huỳnh Nhật Hiếu</strong> (MSSV: <strong>24810205</strong>) — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM (HCMUS)</footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CSRF_TOKEN = "{{ csrf_token }}";
+    const CHILD_ID = {{ child_id }};
+    let DONUT = null;
+    let LAST_REPORT = null;
+    let GRACE_TIMER = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      if (id === "modalNT4" && GRACE_TIMER) { clearInterval(GRACE_TIMER); GRACE_TIMER = null; }
+    }
+    function fmtMin(m) {
+      const h = Math.floor(m / 60), r = m % 60;
+      return h > 0 ? `${h}g ${r}p` : `${r}p`;
+    }
+
+    async function api(url, opts = {}) {
+      const headers = Object.assign({"Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN}, opts.headers || {});
+      const res = await fetch(url, Object.assign({}, opts, {headers}));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { showToast("Lỗi: " + (data.detail || res.status)); throw new Error(data.detail); }
+      return data;
+    }
+
+    async function loadChildView() {
+      const [report, policy, reqs] = await Promise.all([
+        api(`/reports/${CHILD_ID}`),
+        api(`/api/policy/${CHILD_ID}`),
+        api(`/api/requests/${CHILD_ID}`),
+      ]);
+      LAST_REPORT = report;
+
+      document.getElementById("childHello").textContent = `Xin chào, ${report.child.name} 👋`;
+      document.getElementById("todayDateText").textContent = new Date().toLocaleDateString("vi-VN", {
+        weekday: "long", day: "2-digit", month: "2-digit", year: "numeric"
+      });
+      document.getElementById("consentDateModal").textContent = report.child.consent_note || "";
+
+      const t = report.today;
+      document.getElementById("donutRemain").textContent = t.paused_today ? "Mở" : fmtMin(t.remaining_min);
+      document.getElementById("quotaExplain").textContent = t.paused_today
+        ? "Ba/mẹ đang tạm dừng giới hạn thời gian cho hôm nay. Con vẫn nhớ nghỉ mắt đều đặn nhé!"
+        : `Con đã dùng ${fmtMin(t.used_min)} trong tổng ${fmtMin(t.quota_min)} được phép. Phần mềm sẽ nhắc trước 10, 5 và 1 phút (kèm 60 giây ân hạn để lưu bài).`;
+
+      const ctx = document.getElementById("childDonut").getContext("2d");
+      if (DONUT) DONUT.destroy();
+      DONUT = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          datasets: [{
+            data: [t.used_min, Math.max(0, t.remaining_min)],
+            backgroundColor: ["#0f766e", "#e5ecea"],
+            borderWidth: 0,
+          }],
+        },
+        options: { cutout: "76%", plugins: { legend: { display: false }, tooltip: { enabled: false } } },
+      });
+
+      document.getElementById("childAllowedCards").innerHTML = `
+        <div class="list-row"><div class="row-left"><div class="icon-box">📚</div><div><strong>Phần mềm học tập</strong><div style="font-size:0.82rem;color:var(--muted);">Cả ngày tới 21:00</div></div></div><span class="pill pill-open">Đang mở</span></div>
+        <div class="list-row"><div class="row-left"><div class="icon-box" style="background:var(--orange-bg);">🎬</div><div><strong>Giải trí</strong><div style="font-size:0.82rem;color:var(--muted);">Còn ${t.entertainment_remaining_min} phút hôm nay</div></div></div><span class="pill ${t.entertainment_remaining_min<=15?'pill-warn':'pill-open'}">${t.entertainment_remaining_min<=15?'Sắp hết':'Đang mở'}</span></div>
+        <div class="list-row"><div class="row-left"><div class="icon-box" style="background:#eee9fe;">🎮</div><div><strong>Game</strong><div style="font-size:0.82rem;color:var(--muted);">Hạn mức ${policy.games_quota_min} phút/ngày theo lịch tuần</div></div></div><span class="pill pill-closed">${policy.games_quota_min>0?'Theo khung giờ':'Đang đóng'}</span></div>
+      `;
+
+      const rWrap = document.getElementById("childReqHistory");
+      rWrap.innerHTML = reqs.requests.slice(0, 4).map(r => `
+        <div class="list-row">
+          <div>
+            <strong>${r.req_type==='extra_time' ? 'Xin thêm ' + r.requested_minutes + ' phút' : r.target}</strong>
+            <div style="font-size:0.82rem;color:var(--muted);">"${r.reason}"${r.parent_response ? ' → ' + r.parent_response : ''}</div>
+          </div>
+          <span class="pill ${r.status==='approved'?'pill-open':r.status==='rejected'?'pill-closed':'pill-warn'}">
+            ${r.status==='approved'?'Đã duyệt':r.status==='rejected'?'Từ chối':'Đang chờ'}
+          </span>
+        </div>`).join("") || `<p style="color:var(--muted);font-size:0.86rem;">Chưa có yêu cầu nào.</p>`;
+    }
+
+    async function submitChildReq(type) {
+      const payload = type === "extra_time"
+        ? {
+            req_type: "extra_time",
+            target: "Thời gian dùng máy",
+            requested_minutes: parseInt(document.getElementById("reqMins").value) || 15,
+            reason: document.getElementById("reqReason").value.trim(),
+          }
+        : {
+            req_type: "unblock_domain",
+            target: document.getElementById("wrongDomain").value.trim(),
+            requested_minutes: 0,
+            reason: document.getElementById("wrongReason").value.trim(),
+          };
+      if (!payload.reason) return showToast("Con hãy viết lý do để ba/mẹ biết nhé!");
+      await api(`/api/requests/${CHILD_ID}`, { method: "POST", body: JSON.stringify(payload) });
+      closeModal(type === "extra_time" ? "modalExtraTime" : "modalWrongBlock");
+      showToast("Đã gửi yêu cầu tới ba/mẹ!");
+      await loadChildView();
+    }
+
+    async function openChildReport() {
+      const audit = await api(`/audit/${CHILD_ID}`);
+      const r = LAST_REPORT;
+      document.getElementById("childReportContent").innerHTML = `
+        <div class="two-col">
+          <div>
+            <strong>Ứng dụng con dùng tuần này:</strong>
+            ${r.top_apps.map(a => `<div class="list-row" style="margin-top:6px;"><span>${a.label}</span><strong>${fmtMin(a.duration_min)}</strong></div>`).join("") || '<p>Chưa có dữ liệu</p>'}
+          </div>
+          <div>
+            <strong>Trang web con truy cập (chỉ tên miền):</strong>
+            ${r.top_domains.map(d => `<div class="list-row" style="margin-top:6px;"><code>${d.domain}</code><span>${d.count} lượt</span></div>`).join("") || '<p>Chưa có dữ liệu</p>'}
+          </div>
+        </div>`;
+      document.getElementById("childAuditContent").innerHTML = audit.items.map(a => `
+        <div class="list-row">
+          <div>
+            <strong>${a.actor}</strong> đã thực hiện <code>${a.action}</code>
+            <div style="font-size:0.78rem; color:var(--muted);">${new Date(a.created_at).toLocaleString("vi-VN")}</div>
+          </div>
+          <code style="font-size:0.75rem;">${JSON.stringify(a.new_value)}</code>
+        </div>`).join("") || "<p>Chưa có thay đổi luật nào.</p>";
+      openModal("modalChildReport");
+    }
+
+    function demoBlockApp() {
+      document.getElementById("nt4Title").textContent = "⛔ Ứng dụng này đang nằm trong danh sách chặn";
+      document.getElementById("nt4Body").textContent =
+        "Hệ thống đã phát hiện mã băm SHA-256 của tệp thực thi trùng với quy tắc chặn (ngay cả khi đã đổi tên tệp) và đóng ứng dụng công khai theo nguyên tắc NT4.";
+      document.getElementById("nt4Extra").innerHTML =
+        "<strong>Người đặt luật:</strong> Phụ huynh (phuhuynh) · <strong>Lý do:</strong> Ứng dụng chưa được cấp phép / ngoài khung giờ chơi game.";
+      const act = document.getElementById("nt4ActionBtn");
+      act.style.display = "inline-block";
+      act.textContent = "✋ Xin ba/mẹ mở app";
+      act.onclick = () => { closeModal("modalNT4"); openModal("modalExtraTime"); };
+      openModal("modalNT4");
+    }
+
+    function demoBlockWeb() {
+      document.getElementById("nt4Title").textContent = "🌐 Trang web này đang bị chặn bởi DNS Proxy (127.0.0.1:53)";
+      document.getElementById("nt4Body").textContent =
+        "Tên miền 'blocked-sim-01.example' thuộc nhóm nội dung không phù hợp lứa tuổi (6–11 tuổi). Phần mềm KHÔNG giả vờ lỗi mạng mà giải thích rõ cho con.";
+      document.getElementById("nt4Extra").innerHTML =
+        "<strong>Người đặt luật:</strong> Phụ huynh (phuhuynh) · <strong>Chính sách:</strong> Nhóm Không phù hợp lứa tuổi → Chặn.";
+      const act = document.getElementById("nt4ActionBtn");
+      act.style.display = "inline-block";
+      act.textContent = "🌐 Con nghĩ trang này bị chặn nhầm";
+      act.onclick = () => {
+        closeModal("modalNT4");
+        document.getElementById("wrongDomain").value = "blocked-sim-01.example";
+        openModal("modalWrongBlock");
+      };
+      openModal("modalNT4");
+    }
+
+    function demoTimeUp() {
+      let sec = 60;
+      document.getElementById("nt4Title").textContent = "⏰ Đã hết thời gian dùng máy hôm nay — Ân hạn lưu bài";
+      document.getElementById("nt4Body").textContent =
+        "Con hãy lưu lại bài tập đang làm dở nhé. Sau khi hết 60 giây ân hạn, màn hình sẽ được khóa (cuộc gọi khẩn cấp hệ điều hành không bao giờ bị chặn).";
+      document.getElementById("nt4Extra").innerHTML = `<strong style="font-size:1.2rem; color:var(--red);">Còn lại: ${sec} giây để lưu bài...</strong>`;
+      const act = document.getElementById("nt4ActionBtn");
+      act.style.display = "inline-block";
+      act.textContent = "✋ Xin thêm giờ ngay";
+      act.onclick = () => { closeModal("modalNT4"); openModal("modalExtraTime"); };
+      openModal("modalNT4");
+      GRACE_TIMER = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(GRACE_TIMER);
+          GRACE_TIMER = null;
+          document.getElementById("nt4Extra").innerHTML = "<strong>🔒 Hết thời gian ân hạn — Đã gửi lệnh LockWorkStation()!</strong>";
+        } else {
+          document.getElementById("nt4Extra").innerHTML = `<strong style="font-size:1.2rem; color:var(--red);">Còn lại: ${sec} giây để lưu bài...</strong>`;
+        }
+      }, 1000);
+    }
+
+    async function logout() {
+      await api("/auth/logout", { method: "POST" });
+      window.location.href = "/login";
+    }
+
+    loadChildView();
+  </script>
+</body>
+</html>

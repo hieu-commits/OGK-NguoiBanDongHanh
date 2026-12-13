@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập — Người Bạn Đồng Hành (OGK)</title>
+  <link rel="stylesheet" href="/static/style.css?v=2" />
+</head>
+<body>
+  <div class="container" style="max-width:460px; margin-top:clamp(12px, 5vh, 40px);">
+    <div class="top-banner" style="justify-content:center; text-align:center;">
+      <div class="brand-wrap">
+        <div class="brand-orb"></div>
+        <div style="text-align:left;">
+          <h1 class="brand-title">Người Bạn Đồng Hành</h1>
+          <p class="brand-sub">Công cụ đồng hành — Minh bạch & Đồng thuận</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2 style="margin-top:0;">Đăng nhập hệ thống</h2>
+      <p style="color:var(--muted); font-size:0.86rem;">
+        Bảo mật F5: Mật khẩu băm Argon2id/scrypt (tối thiểu 10 ký tự), khóa 15 phút sau 5 lần sai, cookie HttpOnly + CSRF.
+      </p>
+
+      <div id="errBox" style="display:none; background:var(--red-bg); color:var(--red); padding:10px; border-radius:10px; margin-bottom:12px; font-size:0.86rem;"></div>
+
+      <form id="loginForm">
+        <div style="margin-bottom:12px;">
+          <label style="font-size:0.85rem; font-weight:600;">Tên đăng nhập</label>
+          <input type="text" id="username" value="phuhuynh" required autocomplete="username" />
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="font-size:0.85rem; font-weight:600;">Mật khẩu</label>
+          <input type="password" id="password" value="PhuHuynh@2026!" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Đăng nhập</button>
+      </form>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); font-size:0.83rem; color:var(--muted);">
+        <strong>Tài khoản demo có sẵn (nhấn để điền nhanh):</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button type="button" class="btn btn-sm" onclick="fillDemo('phuhuynh','PhuHuynh@2026!')">👨‍👩‍👧 Phụ huynh (parent)</button>
+          <button type="button" class="btn btn-sm" onclick="fillDemo('bean','BeAn@2026!')">🧒 Bé An (child-view)</button>
+          <button type="button" class="btn btn-sm" onclick="fillDemo('admin','AdminOGK@2026!')">🛡️ Quản trị (admin)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <footer style="text-align:center; padding:14px 12px 24px; color:var(--muted); font-size:0.82rem;">OGK — Người Bạn Đồng Hành · Thực hiện: <strong>Huỳnh Nhật Hiếu</strong> (MSSV: <strong>24810205</strong>) — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM (HCMUS)</footer>
+  <script>
+    function fillDemo(u, p) {
+      document.getElementById("username").value = u;
+      document.getElementById("password").value = p;
+    }
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("errBox");
+      errBox.style.display = "none";
+      const res = await fetch("/auth/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          username: document.getElementById("username").value,
+          password: document.getElementById("password").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errBox.textContent = data.detail || "Đăng nhập thất bại.";
+        errBox.style.display = "block";
+        return;
+      }
+      window.location.href = data.redirect || "/parent";
+    });
+  </script>
+</body>
+</html>

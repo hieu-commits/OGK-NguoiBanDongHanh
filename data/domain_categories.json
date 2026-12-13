@@ -1,0 +1,1515 @@
+{
+  "meta": {
+    "total_domains": 250,
+    "note": "Bo du lieu phan loai sach gom 6 nhom (>=200 muc) va bo kiem thu phu luc. Tuyet doi khong chua ten mien noi dung nguoi lon that.",
+    "doh_endpoints": [
+      "dns.google",
+      "cloudflare-dns.com",
+      "mozilla.cloudflare-dns.com",
+      "dns.quad9.net",
+      "doh.opendns.com"
+    ]
+  },
+  "domains": [
+    {
+      "domain": "moet.gov.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "vnedu.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "olm.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "vio.edu.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "hocmai.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "khanacademy.org",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "wikipedia.org",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "wiktionary.org",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "duolingo.com",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "scratch.mit.edu",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "code.org",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "coursera.org",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "edx.org",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "hcmus.edu.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "vnuhcm.edu.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "hust.edu.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "vnu.edu.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "ioe.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "tratu.coviet.vn",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "dictionary.cambridge.org",
+      "category": "education",
+      "in_appendix_test": true,
+      "test_group": "education_fp_check"
+    },
+    {
+      "domain": "oxfordlearnersdictionaries.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "britannica.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "nationalgeographic.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "nasa.gov",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "ted.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "ed.ted.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "quizlet.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "kahoot.it",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "geogebra.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "desmos.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "wolframalpha.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "brilliant.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "codecademy.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "w3schools.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "developer.mozilla.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "python.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "docs.python.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "mit.edu",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "stanford.edu",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "harvard.edu",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "loigiaihay.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "vietjack.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "vuihoc.vn",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "azota.vn",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "shub.edu.vn",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "tongdai111.vn",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "111.gov.vn",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "bvte.gov.vn",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "khoahoc.tv",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "thuvienphapluat.vn",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "gutenberg.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "openlibrary.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "archive.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "scholar.google.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "classroom.google.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "typingclub.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "mathisfun.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "coolmath4kids.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "pbskids.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "kids.nationalgeographic.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "bbc.co.uk",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "learningenglish.voanews.com",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "britishcouncil.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "ielts.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "toefl.org",
+      "category": "education",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "youtubekids.com",
+      "category": "entertainment",
+      "in_appendix_test": true,
+      "test_group": "entertainment_kid"
+    },
+    {
+      "domain": "disneyplus.com",
+      "category": "entertainment",
+      "in_appendix_test": true,
+      "test_group": "entertainment_kid"
+    },
+    {
+      "domain": "nickjr.com",
+      "category": "entertainment",
+      "in_appendix_test": true,
+      "test_group": "entertainment_kid"
+    },
+    {
+      "domain": "cartoonnetwork.com",
+      "category": "entertainment",
+      "in_appendix_test": true,
+      "test_group": "entertainment_kid"
+    },
+    {
+      "domain": "pops.vn",
+      "category": "entertainment",
+      "in_appendix_test": true,
+      "test_group": "entertainment_kid"
+    },
+    {
+      "domain": "vtv.vn",
+      "category": "entertainment",
+      "in_appendix_test": true,
+      "test_group": "entertainment_kid"
+    },
+    {
+      "domain": "vtvgo.vn",
+      "category": "entertainment",
+      "in_appendix_test": true,
+      "test_group": "entertainment_kid"
+    },
+    {
+      "domain": "spotify.com",
+      "category": "entertainment",
+      "in_appendix_test": true,
+      "test_group": "entertainment_kid"
+    },
+    {
+      "domain": "soundcloud.com",
+      "category": "entertainment",
+      "in_appendix_test": true,
+      "test_group": "entertainment_kid"
+    },
+    {
+      "domain": "netflix.com",
+      "category": "entertainment",
+      "in_appendix_test": true,
+      "test_group": "entertainment_kid"
+    },
+    {
+      "domain": "fptplay.vn",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "vieon.vn",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "zingmp3.vn",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "nhaccuatui.com",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "tv360.vn",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "vimeo.com",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "dailymotion.com",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "twitch.tv",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "imdb.com",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "rottentomatoes.com",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "webtoons.com",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "pixar.com",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "dreamworks.com",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "lego.com",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "sanrio.com",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "vnexpress.net",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "tuoitre.vn",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "thanhnien.vn",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "dantri.com.vn",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "vietnamnet.vn",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "truyentranh-thieunhi.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "hoathinh-demo.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "amnhac-thieunhi.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "radio-thieunhi.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "podcast-kid.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "storybook-online.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "science-video.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "art-kids.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "origami-club.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "music-theory-kid.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "cinema-family.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "animal-planet-demo.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "discovery-kid-demo.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "craft-ideas.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "tin-tuc-giai-tri-demo.example",
+      "category": "entertainment",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "facebook.com",
+      "category": "social_media",
+      "in_appendix_test": true,
+      "test_group": "social_media_6_11"
+    },
+    {
+      "domain": "instagram.com",
+      "category": "social_media",
+      "in_appendix_test": true,
+      "test_group": "social_media_6_11"
+    },
+    {
+      "domain": "tiktok.com",
+      "category": "social_media",
+      "in_appendix_test": true,
+      "test_group": "social_media_6_11"
+    },
+    {
+      "domain": "x.com",
+      "category": "social_media",
+      "in_appendix_test": true,
+      "test_group": "social_media_6_11"
+    },
+    {
+      "domain": "twitter.com",
+      "category": "social_media",
+      "in_appendix_test": true,
+      "test_group": "social_media_6_11"
+    },
+    {
+      "domain": "snapchat.com",
+      "category": "social_media",
+      "in_appendix_test": true,
+      "test_group": "social_media_6_11"
+    },
+    {
+      "domain": "reddit.com",
+      "category": "social_media",
+      "in_appendix_test": true,
+      "test_group": "social_media_6_11"
+    },
+    {
+      "domain": "threads.net",
+      "category": "social_media",
+      "in_appendix_test": true,
+      "test_group": "social_media_6_11"
+    },
+    {
+      "domain": "pinterest.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "tumblr.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "linkedin.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "discord.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "telegram.org",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "whatsapp.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "messenger.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "zalo.me",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "viber.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "line.me",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "wechat.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "weibo.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "vk.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "quora.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "medium.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "mastodon.social",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "bsky.app",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "clubhouse.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "bereal.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "kakaotalk.com",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "social-forum-demo.example",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "chatroom-public-demo.example",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "short-video-demo.example",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "community-board-demo.example",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "livestream-social-demo.example",
+      "category": "social_media",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "roblox.com",
+      "category": "games",
+      "in_appendix_test": true,
+      "test_group": "online_games"
+    },
+    {
+      "domain": "minecraft.net",
+      "category": "games",
+      "in_appendix_test": true,
+      "test_group": "online_games"
+    },
+    {
+      "domain": "steampowered.com",
+      "category": "games",
+      "in_appendix_test": true,
+      "test_group": "online_games"
+    },
+    {
+      "domain": "epicgames.com",
+      "category": "games",
+      "in_appendix_test": true,
+      "test_group": "online_games"
+    },
+    {
+      "domain": "poki.com",
+      "category": "games",
+      "in_appendix_test": true,
+      "test_group": "online_games"
+    },
+    {
+      "domain": "crazygames.com",
+      "category": "games",
+      "in_appendix_test": true,
+      "test_group": "online_games"
+    },
+    {
+      "domain": "y8.com",
+      "category": "games",
+      "in_appendix_test": true,
+      "test_group": "online_games"
+    },
+    {
+      "domain": "ea.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "ubisoft.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "blizzard.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "riotgames.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "leagueoflegends.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "valorant.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "fortnite.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "supercell.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "garena.vn",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "vnggames.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "nintendo.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "playstation.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "xbox.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "itch.io",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "miniclip.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "kongregate.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "armor-games-demo.example",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "coolmathgames.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "chess.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "lichess.org",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "friv.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "agame.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "kizi.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "addictinggames.com",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "gamevui.vn",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "trochoi.net",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "24h-game-demo.example",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "puzzle-arena-demo.example",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "racing-web-demo.example",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "sandbox-world-demo.example",
+      "category": "games",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "blocked-sim-01.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": true,
+      "test_group": "mock_blocked_neutral"
+    },
+    {
+      "domain": "blocked-sim-02.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": true,
+      "test_group": "mock_blocked_neutral"
+    },
+    {
+      "domain": "blocked-sim-03.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": true,
+      "test_group": "mock_blocked_neutral"
+    },
+    {
+      "domain": "blocked-sim-04.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": true,
+      "test_group": "mock_blocked_neutral"
+    },
+    {
+      "domain": "blocked-sim-05.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": true,
+      "test_group": "mock_blocked_neutral"
+    },
+    {
+      "domain": "blocked-sim-06.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": true,
+      "test_group": "mock_blocked_neutral"
+    },
+    {
+      "domain": "blocked-sim-07.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": true,
+      "test_group": "mock_blocked_neutral"
+    },
+    {
+      "domain": "blocked-sim-08.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": true,
+      "test_group": "mock_blocked_neutral"
+    },
+    {
+      "domain": "blocked-sim-09.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": true,
+      "test_group": "mock_blocked_neutral"
+    },
+    {
+      "domain": "blocked-sim-10.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": true,
+      "test_group": "mock_blocked_neutral"
+    },
+    {
+      "domain": "blocked-sim-11.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "blocked-sim-12.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "blocked-sim-13.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "blocked-sim-14.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "blocked-sim-15.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-01.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-02.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-03.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-04.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-05.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-06.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-07.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-08.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-09.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-10.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-11.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-12.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-13.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-14.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unsafe-mock-15.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "restricted-demo-01.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "restricted-demo-02.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "restricted-demo-03.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "restricted-demo-04.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "restricted-demo-05.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "restricted-demo-06.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "restricted-demo-07.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "restricted-demo-08.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "restricted-demo-09.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "restricted-demo-10.example",
+      "category": "age_inappropriate",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-01.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-02.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-03.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-04.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-05.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-06.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-07.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-08.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-09.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-10.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-11.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-12.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-13.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-14.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-15.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-16.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-17.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-18.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-19.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "unclassified-site-20.example",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "example.com",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "example.org",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "example.net",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "iana.org",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "ietf.org",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "rfc-editor.org",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "w3.org",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "icann.org",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "httpbin.org",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    },
+    {
+      "domain": "jsonplaceholder.typicode.com",
+      "category": "uncategorized",
+      "in_appendix_test": false,
+      "test_group": ""
+    }
+  ]
+}
