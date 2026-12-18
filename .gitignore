@@ -6,3 +6,6 @@ __pycache__/
 *.sqlite3*
 agent_data/
 certs/
+*.db-shm
+*.db-wal
+*.bak*
