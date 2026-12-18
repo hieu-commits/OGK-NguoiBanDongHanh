@@ -52,4 +52,33 @@ for route in ("/parent", "/child"):
 
 st, txt, _ = req("/api/children", cookie_header=cookie_hdr)
 assert st == 200, f"/api/children failed: {st} {txt}"
-print("[PASS] /api/children ->", txt[:160])
+kids = json.loads(txt).get("children", [])
+print(f"[PASS] /api/children -> {len(kids)} child(ren)")
+
+st_nf, txt_nf, _ = req(
+    "/commands/99999999/ack",
+    "POST",
+    {"device_id": "dev-e2e", "applied_version": 1, "result_note": "check"},
+    cookie_header=cookie_hdr,
+)
+assert st_nf == 404, f"Expected 404 for missing command_id, got {st_nf}: {txt_nf}"
+print("[PASS] /commands/{missing}/ack -> 404")
+
+if kids and kids[0].get("devices"):
+    cid = kids[0]["id"]
+    st_cmd, txt_cmd, _ = req(
+        f"/commands/{cid}",
+        "POST",
+        {"command": "add_time", "minutes": 5, "reason": "e2e"},
+        cookie_header=cookie_hdr,
+    )
+    if st_cmd == 200:
+        cids = json.loads(txt_cmd).get("command_ids", [])
+        if cids:
+            pc_id = cids[0]
+            dev_id = kids[0]["devices"][0]["id"]
+            st1, t1, _ = req(f"/commands/{pc_id}/ack", "POST", {"device_id": dev_id, "result_note": "ok"}, cookie_header=cookie_hdr)
+            st2, t2, _ = req(f"/commands/{pc_id}/ack", "POST", {"device_id": dev_id, "result_note": "ok"}, cookie_header=cookie_hdr)
+            assert st1 == 200 and '"already_acked":false' in t1.replace(" ", ""), f"ACK 1 failed: {st1} {t1}"
+            assert st2 == 200 and '"already_acked":true' in t2.replace(" ", ""), f"ACK 2 idempotency failed: {st2} {t2}"
+            print(f"[PASS] /commands/{pc_id}/ack idempotency verified (false -> true)")
