@@ -237,6 +237,11 @@ class LoginPayload(BaseModel):
     password: str
 
 
+class RegisterPayload(BaseModel):
+    username: str
+    password: str
+    full_name: str | None = None
+
 class CreateChildPayload(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     age: int = Field(ge=4, le=17)
@@ -374,7 +379,7 @@ def child_dashboard(
             first_child = db.query(Child).filter(
                 (Child.parent_id == sess.user.id) if sess.user.role == "parent" else True
             ).first()
-            target_child_id = first_child.id if first_child else 1
+            target_child_id = first_child.id if first_child else None
         else:
             target_child_id = get_owned_child_or_404(db, sess.user, child_id).id
 
@@ -447,6 +452,54 @@ def auth_login(payload: LoginPayload, request: Request, response: Response, db: 
         "redirect": "/child" if user.role == "child-view" else "/parent",
     }
 
+
+@app.post("/auth/register", status_code=status.HTTP_201_CREATED)
+def auth_register(payload: RegisterPayload, request: Request, db: Session = Depends(get_db)):
+    ip = get_client_ip(request)
+    if not api_rate_limiter.allow(ip):
+        raise HTTPException(status_code=429, detail="Quá nhiều yêu cầu đăng ký từ IP này.")
+
+    username = (payload.username or "").strip().lower()
+    password = payload.password or ""
+    if len(username) < 3:
+        raise HTTPException(status_code=400, detail="Tên đăng nhập phải có tối thiểu 3 ký tự.")
+    if len(password) < 10:
+        raise HTTPException(status_code=400, detail="Mật khẩu phải có tối thiểu 10 ký tự (F5).")
+
+    existing = db.query(User).filter(User.username == username).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="Tên đăng nhập đã tồn tại.")
+
+    try:
+        pw_hash = hash_password(password)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    full_name = (payload.full_name or "").strip() or username
+    user = User(
+        username=username,
+        full_name=full_name,
+        password_hash=pw_hash,
+        role="parent",
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    # REGISTER_AUDIT_HOOK
+    try:
+        log = AuditLog(
+            actor=user.username,
+            role=user.role,
+            ip=ip,
+            action="register_user",
+            old_value=None,
+            new_value={"username": user.username, "role": user.role},
+        )
+        db.add(log)
+        db.commit()
+    except Exception:
+        db.rollback()
+    return {"ok": True, "username": user.username, "role": user.role}
 
 @app.post("/auth/logout")
 def auth_logout(response: Response, sess: UserSession = Depends(require_csrf), db: Session = Depends(get_db)):
@@ -895,6 +948,7 @@ async def send_remote_command(
 
     pushed_ws = 0
     queued = 0
+    command_ids = []
     for dev in child.devices:
         if dev.revoked:
             continue
@@ -907,6 +961,7 @@ async def send_remote_command(
         )
         db.add(pc)
         db.flush()
+        command_ids.append(pc.id)
         sent = await ws_manager.send_command(dev.id, {
             "command_id": pc.id,
             "command": payload.command,
@@ -938,7 +993,7 @@ async def send_remote_command(
     }
     record_audit(db, child.id, sess.user, get_client_ip(request), f"remote_command:{payload.command}", old_val, new_val)
     db.commit()
-    return {"ok": True, "pushed_realtime_ws": pushed_ws, "queued_for_heartbeat": queued, "paused_today": policy.paused_today, "bonus_minutes_today": policy.bonus_minutes_today}
+    return {"ok": True, "command_ids": command_ids, "pushed_realtime_ws": pushed_ws, "queued_for_heartbeat": queued, "paused_today": policy.paused_today, "bonus_minutes_today": policy.bonus_minutes_today}
 
 
 # ----------------- /requests (NT3: Xin them gio / Bao chan nham) -----------------
@@ -1290,3 +1345,45 @@ async def erase_all_child_data(
     )
     db.commit()
     return {"ok": True, "deleted_events": deleted_events, "deleted_requests": deleted_reqs}
+
+
+@app.post("/commands/{command_id}/ack")
+def ack_command(
+    command_id: int,
+    payload: dict,
+    request: Request,
+    sess: UserSession | None = Depends(get_current_session),
+    db: Session = Depends(get_db),
+):
+    device_id = (payload or {}).get("device_id")
+    if sess is None and not device_id:
+        raise HTTPException(status_code=401, detail="Thiếu xác thực thiết bị hoặc phiên.")
+
+    pc = db.query(PendingCommand).filter(PendingCommand.id == command_id).first()
+    if not pc:
+        raise HTTPException(status_code=404, detail="Không tìm thấy lệnh.")
+    if device_id and pc.device_id != device_id:
+        raise HTTPException(status_code=403, detail="Lệnh không thuộc thiết bị này.")
+
+    # Idempotency: nếu đã acked rồi thì trả về OK luôn, không ghi đè
+    if pc.status == "acked":
+        return {
+            "ok": True,
+            "command_id": pc.id,
+            "status": pc.status,
+            "already_acked": True,
+        }
+
+    pc.status = "acked"
+    if hasattr(pc, "acked_at"):
+        pc.acked_at = utcnow()
+    db.commit()
+    return {
+        "ok": True,
+        "command_id": pc.id,
+        "device_id": pc.device_id,
+        "status": pc.status,
+        "already_acked": False,
+        "applied_version": (payload or {}).get("applied_version"),
+        "result_note": (payload or {}).get("result_note", "ok"),
+    }

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -19,62 +19,114 @@
     </div>
 
     <div class="card" style="margin-top:16px;">
-      <h2 style="margin-top:0;">Đăng nhập hệ thống</h2>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button type="button" id="tabLogin" class="btn btn-primary" style="flex:1;" onclick="switchMode('login')">Đăng nhập</button>
+        <button type="button" id="tabRegister" class="btn" style="flex:1;" onclick="switchMode('register')">Đăng ký</button>
+      </div>
+
+      <h2 id="formTitle" style="margin-top:0;">Đăng nhập hệ thống</h2>
       <p style="color:var(--muted); font-size:0.86rem;">
         Bảo mật F5: Mật khẩu băm Argon2id/scrypt (tối thiểu 10 ký tự), khóa 15 phút sau 5 lần sai, cookie HttpOnly + CSRF.
       </p>
 
-      <div id="errBox" style="display:none; background:var(--red-bg); color:var(--red); padding:10px; border-radius:10px; margin-bottom:12px; font-size:0.86rem;"></div>
+      <div id="msgBox" style="display:none; padding:10px; border-radius:10px; margin-bottom:12px; font-size:0.86rem;"></div>
 
       <form id="loginForm">
         <div style="margin-bottom:12px;">
-          <label style="font-size:0.85rem; font-weight:600;">Tên đăng nhập</label>
-          <input type="text" id="username" value="phuhuynh" required autocomplete="username" />
+          <label for="loginUsername" style="font-size:0.85rem; font-weight:600;">Tên đăng nhập</label>
+          <input type="text" id="loginUsername" placeholder="Nhập tên đăng nhập" required autocomplete="username" />
         </div>
         <div style="margin-bottom:16px;">
-          <label style="font-size:0.85rem; font-weight:600;">Mật khẩu</label>
-          <input type="password" id="password" value="PhuHuynh@2026!" required autocomplete="current-password" />
+          <label for="loginPassword" style="font-size:0.85rem; font-weight:600;">Mật khẩu</label>
+          <input type="password" id="loginPassword" placeholder="Nhập mật khẩu" required autocomplete="current-password" />
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Đăng nhập</button>
       </form>
 
-      <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); font-size:0.83rem; color:var(--muted);">
-        <strong>Tài khoản demo có sẵn (nhấn để điền nhanh):</strong>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-          <button type="button" class="btn btn-sm" onclick="fillDemo('phuhuynh','PhuHuynh@2026!')">👨‍👩‍👧 Phụ huynh (parent)</button>
-          <button type="button" class="btn btn-sm" onclick="fillDemo('bean','BeAn@2026!')">🧒 Bé An (child-view)</button>
-          <button type="button" class="btn btn-sm" onclick="fillDemo('admin','AdminOGK@2026!')">🛡️ Quản trị (admin)</button>
+      <form id="registerForm" style="display:none;">
+        <div style="margin-bottom:12px;">
+          <label for="regUsername" style="font-size:0.85rem; font-weight:600;">Tên đăng nhập mới</label>
+          <input type="text" id="regUsername" placeholder="Ví dụ: phuhuynh_moi" minlength="3" required autocomplete="username" />
         </div>
+        <div style="margin-bottom:12px;">
+          <label for="regPassword" style="font-size:0.85rem; font-weight:600;">Mật khẩu (tối thiểu 10 ký tự)</label>
+          <input type="password" id="regPassword" placeholder="Tạo mật khẩu mạnh" minlength="10" required autocomplete="new-password" />
+        </div>
+        <div style="margin-bottom:16px;">
+          <label for="regPasswordConfirm" style="font-size:0.85rem; font-weight:600;">Nhập lại mật khẩu</label>
+          <input type="password" id="regPasswordConfirm" placeholder="Nhập lại mật khẩu" minlength="10" required autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Tạo tài khoản</button>
+      </form>
+
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); font-size:0.83rem; color:var(--muted);">
+        Chưa có tài khoản? Chuyển sang tab <strong>Đăng ký</strong> để tạo tài khoản mới. Tài khoản chấm bài (nếu có) do người thực hiện cấp riêng.
       </div>
     </div>
   </div>
 
-
   <footer style="text-align:center; padding:14px 12px 24px; color:var(--muted); font-size:0.82rem;">OGK — Người Bạn Đồng Hành · Thực hiện: <strong>Huỳnh Nhật Hiếu</strong> (MSSV: <strong>24810205</strong>) — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM (HCMUS)</footer>
   <script>
-    function fillDemo(u, p) {
-      document.getElementById("username").value = u;
-      document.getElementById("password").value = p;
+    const msgBox = document.getElementById("msgBox");
+    function showMsg(text, isError) {
+      msgBox.textContent = text;
+      msgBox.style.display = "block";
+      msgBox.style.background = isError ? "var(--red-bg)" : "var(--green-bg, #e6f4ea)";
+      msgBox.style.color = isError ? "var(--red)" : "var(--green, #137333)";
     }
+    function switchMode(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("loginForm").style.display = isLogin ? "block" : "none";
+      document.getElementById("registerForm").style.display = isLogin ? "none" : "block";
+      document.getElementById("tabLogin").className = isLogin ? "btn btn-primary" : "btn";
+      document.getElementById("tabRegister").className = isLogin ? "btn" : "btn btn-primary";
+      document.getElementById("formTitle").textContent = isLogin ? "Đăng nhập hệ thống" : "Đăng ký tài khoản";
+      msgBox.style.display = "none";
+    }
+
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const errBox = document.getElementById("errBox");
-      errBox.style.display = "none";
+      msgBox.style.display = "none";
       const res = await fetch("/auth/login", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
-          username: document.getElementById("username").value,
-          password: document.getElementById("password").value,
+          username: document.getElementById("loginUsername").value.trim(),
+          password: document.getElementById("loginPassword").value,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        errBox.textContent = data.detail || "Đăng nhập thất bại.";
-        errBox.style.display = "block";
+        showMsg(data.detail || "Đăng nhập thất bại.", true);
         return;
       }
       window.location.href = data.redirect || "/parent";
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msgBox.style.display = "none";
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirm = document.getElementById("regPasswordConfirm").value;
+      if (password !== confirm) {
+        showMsg("Mật khẩu nhập lại không khớp.", true);
+        return;
+      }
+      const res = await fetch("/auth/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showMsg(data.detail || "Đăng ký thất bại.", true);
+        return;
+      }
+      switchMode("login");
+      document.getElementById("loginUsername").value = username;
+      document.getElementById("loginPassword").focus();
+      showMsg("Đăng ký thành công. Vui lòng nhập mật khẩu để đăng nhập.", false);
     });
   </script>
 </body>

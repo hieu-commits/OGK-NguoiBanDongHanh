@@ -5,7 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Máy của Trẻ — Người Bạn Đồng Hành (OGK)</title>
   <link rel="stylesheet" href="/static/style.css?v=2" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js">
+
+    async function resolveChildId() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("child_id");
+      if (raw && /^\d+$/.test(raw)) return parseInt(raw, 10);
+      try {
+        const res = await fetch("/api/children");
+        if (!res.ok) return null;
+        const data = await res.json();
+        const kids = data.children || [];
+        return kids.length ? kids[0].id : null;
+      } catch (_) {
+        return null;
+      }
+    }
+</script>
 </head>
 <body>
   <div class="container" style="max-width:960px;">
@@ -189,7 +205,7 @@
 
   <script>
     const CSRF_TOKEN = "{{ csrf_token }}";
-    const CHILD_ID = {{ child_id }};
+    let CHILD_ID = {{ child_id if child_id is not none else 'null' }};
     let DONUT = null;
     let LAST_REPORT = null;
     let GRACE_TIMER = null;
@@ -218,7 +234,121 @@
       return data;
     }
 
+        async function initChildSwitcher() {
+      if (document.getElementById("childSwitcherBar")) return;
+      try {
+        const res = await fetch("/api/children");
+        if (!res.ok) return;
+        const data = await res.json();
+        const kids = data.children || [];
+        if (kids.length < 2) return;
+
+        const savedId = parseInt(localStorage.getItem("ogk_last_child_id") || "0", 10);
+        if (!CHILD_ID && savedId && kids.some(c => c.id === savedId)) {
+          CHILD_ID = savedId;
+        } else if (!CHILD_ID || !kids.some(c => c.id === CHILD_ID)) {
+          CHILD_ID = kids[0].id;
+        }
+        localStorage.setItem("ogk_last_child_id", String(CHILD_ID));
+
+        const bar = document.createElement("div");
+        bar.id = "childSwitcherBar";
+        bar.style.cssText = [
+          "display:flex","align-items:center","justify-content:space-between",
+          "gap:10px","flex-wrap:wrap","margin:14px 0 12px","padding:8px 12px",
+          "background:#f0fdfa","border:1px solid #99f6e4","border-radius:14px",
+          "box-shadow:0 2px 8px rgba(15,118,110,0.06)"
+        ].join(";");
+
+        const label = document.createElement("div");
+        label.style.cssText = "display:flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:700;color:#0f766e;";
+        label.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#14b8a6;"></span>Đang xem máy của:`;
+
+        const pillGroup = document.createElement("div");
+        pillGroup.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;";
+
+        const getDevState = (c) => {
+          const devs = (c.devices || []).filter(d => !d.revoked);
+          const live = devs.find(d => d.ws_live || d.status === "online");
+          return { online: !!live, label: live ? "online" : "offline" };
+        };
+
+        const renderPills = () => {
+          pillGroup.innerHTML = "";
+          kids.forEach(c => {
+            const active = c.id === CHILD_ID;
+            const st = getDevState(c);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.title = `Trạng thái thiết bị: ${st.label}`;
+            btn.style.cssText = active
+              ? "display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid #0f766e;background:#0f766e;color:#fff;font-size:0.86rem;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(15,118,110,0.25);"
+              : "display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid #99f6e4;background:#fff;color:#0f766e;font-size:0.86rem;font-weight:600;cursor:pointer;";
+            const dot = `<span style="width:7px;height:7px;border-radius:50%;background:${st.online ? '#22c55e' : '#94a3b8'};"></span>`;
+            btn.innerHTML = `${dot}<span>${c.name}</span><span style="font-size:0.76rem;opacity:0.85;">(${c.age}t)</span>`;
+            btn.addEventListener("click", async () => {
+              if (c.id === CHILD_ID) return;
+              CHILD_ID = c.id;
+              localStorage.setItem("ogk_last_child_id", String(CHILD_ID));
+              const url = new URL(window.location.href);
+              url.searchParams.set("child_id", String(CHILD_ID));
+              window.history.replaceState({}, "", url.toString());
+              renderPills();
+              await loadChildView();
+            });
+            pillGroup.appendChild(btn);
+          });
+        };
+
+        renderPills();
+        bar.appendChild(label);
+        bar.appendChild(pillGroup);
+
+        const topBanner = document.querySelector(".top-banner");
+        if (topBanner && topBanner.parentNode) topBanner.insertAdjacentElement("afterend", bar);
+        else (document.querySelector("main, .container") || document.body).prepend(bar);
+      } catch (_) {}
+    }
+
     async function loadChildView() {
+      if (!CHILD_ID) {
+        if (!document.getElementById("emptyChildModal")) {
+          const modal = document.createElement("div");
+          modal.id = "emptyChildModal";
+          modal.style.cssText = [
+            "position:fixed",
+            "inset:0",
+            "background:rgba(15,23,42,0.62)",
+            "backdrop-filter:blur(3px)",
+            "z-index:9999",
+            "display:flex",
+            "align-items:center",
+            "justify-content:center",
+            "padding:16px"
+          ].join(";");
+
+          modal.innerHTML = `
+            <div style="position:relative; width:100%; max-width:460px; background:#ffffff; border-radius:16px; padding:28px 24px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+              <button type="button" aria-label="Đóng" onclick="document.getElementById('emptyChildModal').remove()"
+                style="position:absolute; top:12px; right:14px; border:none; background:transparent; font-size:1.3rem; color:#64748b; cursor:pointer;">×</button>
+              <div style="width:60px; height:60px; margin:0 auto 12px; border-radius:50%; background:#fef2f2; display:flex; align-items:center; justify-content:center; font-size:1.8rem;">👶</div>
+              <h2 style="margin:0 0 8px; font-size:1.25rem; color:#0f172a;">Chưa có hồ sơ trẻ nào</h2>
+              <p style="margin:0 0 20px; color:#475569; font-size:0.94rem; line-height:1.55;">
+                Tài khoản hiện tại chưa liên kết với hồ sơ trẻ em.<br>
+                Hãy quay lại <strong>App Phụ huynh</strong> để tạo hồ sơ con trước khi mở <strong>Máy của Trẻ</strong>.
+              </p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <a href="/parent" class="btn btn-primary" style="padding:10px 18px; text-decoration:none; font-weight:600;">
+                  ← Quay lại App Phụ huynh
+                </a>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(modal);
+        }
+        return;
+      }
+      initChildSwitcher();
       const [report, policy, reqs] = await Promise.all([
         api(`/reports/${CHILD_ID}`),
         api(`/api/policy/${CHILD_ID}`),

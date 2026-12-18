@@ -437,20 +437,37 @@
       if (btn) { btn.classList.add("active"); btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }
     }
 
+    function syncChildSwitchLink() {
+      const link = document.getElementById("switchChildLink");
+      if (!link) return;
+      link.href = CURRENT_CHILD_ID ? `/child?child_id=${CURRENT_CHILD_ID}` : "/child";
+    }
+
     async function loadAll() {
       const data = await api("/api/children");
-      CHILDREN = data.children;
+      CHILDREN = data.children || [];
       const sel = document.getElementById("childSelector");
+      if (!CHILDREN.length) {
+        CURRENT_CHILD_ID = null;
+        sel.innerHTML = `<option value="">Chưa có hồ sơ trẻ</option>`;
+        syncChildSwitchLink();
+        document.getElementById("ovTitle").textContent = "Tổng quan — Chưa có hồ sơ trẻ";
+        document.getElementById("ovSub").textContent = "Hãy vào tab Hồ sơ & Độ tuổi để thêm hồ sơ con trước khi xem Máy của Trẻ.";
+        return;
+      }
       sel.innerHTML = CHILDREN.map(c => `<option value="${c.id}">${c.name} (${c.age} tuổi)</option>`).join("");
-      if (!CURRENT_CHILD_ID && CHILDREN.length) CURRENT_CHILD_ID = CHILDREN[0].id;
+      if (!CURRENT_CHILD_ID || !CHILDREN.some(c => c.id === CURRENT_CHILD_ID)) {
+        CURRENT_CHILD_ID = CHILDREN[0].id;
+      }
       sel.value = CURRENT_CHILD_ID;
-      document.getElementById("switchChildLink").href = `/child?child_id=${CURRENT_CHILD_ID}`;
+      syncChildSwitchLink();
       await refreshChildData();
     }
 
     async function onSelectChild() {
-      CURRENT_CHILD_ID = parseInt(document.getElementById("childSelector").value);
-      document.getElementById("switchChildLink").href = `/child?child_id=${CURRENT_CHILD_ID}`;
+      const raw = document.getElementById("childSelector").value;
+      CURRENT_CHILD_ID = raw ? parseInt(raw, 10) : null;
+      syncChildSwitchLink();
       await refreshChildData();
     }
 
@@ -700,13 +717,35 @@
       document.getElementById("repBlockedSummary").textContent =
         `Số lần chặn trong 7 ngày: ${report.blocked_counts.apps} lượt ứng dụng · ${report.blocked_counts.domains} lượt tên miền.`;
 
+      const formatAuditChange = (action, val) => {
+        if (!val || typeof val !== "object") return String(val ?? "");
+        const lines = [];
+        if (val.name) lines.push(`<strong>Hồ sơ:</strong> ${val.name}${val.age ? ` (${val.age} tuổi)` : ""}`);
+        if (val.version !== undefined) lines.push(`<strong>Phiên bản:</strong> v${val.version}`);
+        if (val.weekday_quota_min !== undefined) lines.push(`<strong>Ngày thường:</strong> ${val.weekday_quota_min}p`);
+        if (val.weekend_quota_min !== undefined) lines.push(`<strong>Cuối tuần:</strong> ${val.weekend_quota_min}p`);
+        if (val.safesearch_enforced !== undefined) lines.push(`<strong>SafeSearch:</strong> ${val.safesearch_enforced ? "Bật" : "Tắt"}`);
+        if (val.web_categories && typeof val.web_categories === "object") {
+          const modeLabel = { allow: "Cho phép", limit: "Hạn chế", block: "Chặn" };
+          const cats = Object.entries(val.web_categories)
+            .map(([k, v]) => `${CAT_LABELS[k] || k}: ${modeLabel[v] || v}`)
+            .join(" · ");
+          lines.push(`<strong>Lọc web:</strong> ${cats}`);
+        }
+        if (!lines.length) {
+          return `<code style="white-space:pre-wrap; word-break:break-word;">${JSON.stringify(val, null, 2)}</code>`;
+        }
+        return lines.join("<br>") +
+          `<details style="margin-top:4px; color:var(--muted);"><summary style="cursor:pointer; font-size:0.74rem;">Xem JSON gốc</summary><code style="white-space:pre-wrap; word-break:break-word;">${JSON.stringify(val, null, 2)}</code></details>`;
+      };
+
       document.getElementById("auditTableBody").innerHTML = audit.items.map(a => `
         <tr>
-          <td>${new Date(a.created_at).toLocaleString("vi-VN")}</td>
-          <td><strong>${a.actor}</strong> (${a.role})</td>
-          <td><code>${a.ip}</code></td>
-          <td><span class="pill pill-cat">${a.action}</span></td>
-          <td style="font-size:0.78rem;"><code>${JSON.stringify(a.new_value)}</code></td>
+          <td style="white-space:nowrap;">${new Date(a.created_at).toLocaleString("vi-VN")}</td>
+          <td style="white-space:nowrap;"><strong>${a.actor}</strong> <span style="color:var(--muted);">(${a.role})</span></td>
+          <td style="white-space:nowrap;"><code>${a.ip}</code></td>
+          <td style="white-space:nowrap;"><span class="pill pill-cat">${a.action}</span></td>
+          <td style="font-size:0.8rem; line-height:1.45;">${formatAuditChange(a.action, a.new_value)}</td>
         </tr>`).join("");
     }
 
