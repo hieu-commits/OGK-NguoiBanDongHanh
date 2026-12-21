@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <link id="ogkFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f766e%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23f0fdfa%27/%3E%3C/svg%3E">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>App Phụ huynh — Người Bạn Đồng Hành (OGK)</title>
@@ -46,6 +47,15 @@
 .child-dd-age { font-size: 0.76rem; color: #64748b; font-weight: 500; }
 
 </style>
+<style id="ogkChildMgmtStyle">#childMgmtCard{position:relative;margin:18px 0 14px;padding:18px 20px 18px 24px;background:linear-gradient(180deg,#ffffff 0%,#f4faf8 100%);border:1px solid #cce3dd;border-left:5px solid #0f766e;border-radius:14px;box-shadow:0 6px 20px rgba(15,118,110,0.08);transition:box-shadow .2s ease,transform .2s ease;}#childMgmtCard:hover{box-shadow:0 10px 26px rgba(15,118,110,0.13);transform:translateY(-1px);}#childMgmtCard .ogk-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#dcfce7;color:#166534;border:1px solid #86efac;}#childMgmtCard .ogk-badge::before{content:"";width:7px;height:7px;border-radius:999px;background:currentColor;}#childMgmtCard .ogk-badge.is-paused{background:#fef3c7;color:#92400e;border-color:#fcd34d;}#childMgmtCard select{padding:8px 12px;border:1px solid #99c2b8;border-radius:10px;background:#ffffff;color:#0f172a;font-size:14px;min-width:200px;outline:none;}#childMgmtCard select:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,0.15);}#btnToggleChildActive{padding:8px 14px;border-radius:10px;border:1px solid #0f766e;background:#e6f4f1;color:#0f766e;font-weight:700;cursor:pointer;transition:all .15s ease;}#btnToggleChildActive:hover{background:#0f766e;color:#ffffff;}#btnDeleteChild{padding:8px 14px;border-radius:10px;border:none;background:#dc2626;color:#ffffff;font-weight:700;cursor:pointer;transition:all .15s ease;}#btnDeleteChild:hover{background:#b91c1c;box-shadow:0 4px 12px rgba(220,38,38,0.28);}#childMgmtNotice{margin-top:6px;padding:6px 10px;border-radius:8px;background:#eef6f4;border-left:3px solid #0f766e;color:#334155;font-size:13px;}#childMgmtNotice.is-ok{background:#ecfdf5;border-left-color:#16a34a;color:#166534;}#childMgmtNotice.is-err{background:#fef2f2;border-left-color:#dc2626;color:#b91c1c;}</style>
+
+<style id="ogkMgmtStateStyle">
+#btnToggleChildActive.is-paused{background:#d97706;border-color:#b45309;color:#ffffff;}
+#btnToggleChildActive.is-paused:hover{background:#b45309;color:#ffffff;}
+#childToggleHint{font-size:12px;color:#475569;font-weight:600;}
+#childToggleHint.is-paused{color:#b45309;}
+</style>
+
 </head>
 <body>
   <div class="container">
@@ -368,7 +378,7 @@
 <div id="cmdStatusBox" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
     <div><strong>Lịch sử &amp; trạng thái lệnh</strong> <span style="color:#64748b;font-size:12px;">(mới nhất lên trước)</span></div>
-    <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="loadCommandStatuses()">Làm mới</button>
+    <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="loadCommandStatuses()">Cập nhật trạng thái</button>
   </div>
   <div id="cmdStatusList" style="color:#64748b;">Chưa có dữ liệu lệnh.</div>
 </div>
@@ -433,7 +443,8 @@
 
             <div class="card">
               <h3 style="margin-top:0;">Thêm hồ sơ trẻ mới (1 phụ huynh : n trẻ)</h3>
-              <div class="form-row">
+              
+<div class="form-row">
                 <input type="text" id="newChildName" placeholder="Tên bé (VD: Bé Minh)" />
                 <input type="number" id="newChildAge" value="8" min="4" max="17" />
               </div>
@@ -449,6 +460,7 @@
       </main>
     </div>
   </div>
+<div id="childMgmtCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;"><div style="flex:1 1 280px;"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span style="font-weight:700;font-size:15px;color:#0f172a;">Quản lý hồ sơ con</span><span id="childActiveBadge" class="ogk-badge">Đang hoạt động</span></div><div id="childMgmtNotice">Chọn bé để tạm ngưng hoặc xóa.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><select id="mgmtChildSelect" onchange="onMgmtChildChange(this.value)"></select><button type="button" id="btnToggleChildActive" onclick="toggleCurrentChildActive()">Tạm ngưng hồ sơ</button><button type="button" id="btnDeleteChild" onclick="deleteCurrentChildProfile()">Xóa hồ sơ</button><div id="childToggleHint" style="width:100%;text-align:right;"></div></div></div></div><!-- /childMgmtCard -->
 
   
   <footer style="text-align:center; padding:14px 12px 24px; color:var(--muted); font-size:0.82rem;">OGK — Người Bạn Đồng Hành · Thực hiện: <strong>Huỳnh Nhật Hiếu</strong> (MSSV: <strong>24810205</strong>) — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM (HCMUS)</footer>
@@ -1010,6 +1022,204 @@
 
     loadAll();
   </script>
+<div id="scrollNavFab" style="position:fixed;right:22px;bottom:78px;z-index:999;display:none;"><button type="button" class="btn" id="btnScrollCue" onclick="handleScrollCue()">↓</button></div><script>let CHILD_MGMT_LIST=[];function getCsrfToken(){const m=document.querySelector("meta[name=csrf-token]");if(m&&m.content)return m.content;if(typeof CSRF_TOKEN!=="undefined")return CSRF_TOKEN;const c=document.cookie.match(/(?:^|; )csrf_token=([^;]+)/);return c?decodeURIComponent(c[1]):"";}function setMgmtNotice(msg,k){const e=document.getElementById("childMgmtNotice");if(!e)return;e.textContent=msg;e.classList.remove("is-ok","is-err");if(k==="ok")e.classList.add("is-ok");if(k==="error")e.classList.add("is-err");}function syncMgmtUI(){const s=document.getElementById("mgmtChildSelect"),b=document.getElementById("childActiveBadge"),t=document.getElementById("btnToggleChildActive");if(!s||!b||!t)return;s.innerHTML="";CHILD_MGMT_LIST.forEach(c=>{const o=document.createElement("option");o.value=c.id;const a=(c.is_active??1);o.textContent=c.name+(c.age?" ("+c.age+"t)":"")+(a?"":" · Đã tạm ngưng");s.appendChild(o);});const cur=Number(window.CURRENT_CHILD_ID||CHILD_MGMT_LIST[0]?.id||0);if(!cur)return;s.value=String(cur);const item=CHILD_MGMT_LIST.find(x=>Number(x.id)===cur);const a=(item?.is_active??1);b.textContent=a?"Đang hoạt động":"Đã tạm ngưng";b.classList.toggle("is-paused",!a);t.textContent=a?"Tạm ngưng hồ sơ":"Bật lại hồ sơ";}async function refreshMgmtChildren(pId){const r=await fetch("/api/children",{credentials:"same-origin"});if(!r.ok)return;const d=await r.json();CHILD_MGMT_LIST=d.children||[];window.CURRENT_CHILD_ID=pId||window.CURRENT_CHILD_ID||CHILD_MGMT_LIST[0]?.id||null;syncMgmtUI();}async function onMgmtChildChange(v){window.CURRENT_CHILD_ID=Number(v);syncMgmtUI();if(typeof loadCommandStatuses==="function")await loadCommandStatuses();}async function toggleCurrentChildActive(){const cid=Number(document.getElementById("mgmtChildSelect")?.value||window.CURRENT_CHILD_ID||0);if(!cid)return;const r=await fetch("/api/children/"+cid+"/toggle-active",{method:"POST",credentials:"same-origin",headers:{"X-CSRF-Token":getCsrfToken()}});const b=await r.json().catch(()=>({}));if(!r.ok){setMgmtNotice(b.detail||"Lỗi đổi trạng thái.","error");return;}await refreshMgmtChildren(cid);if(typeof loadChildren==="function")await loadChildren();setMgmtNotice(b.is_active?"Đã bật lại hồ sơ.":"Đã tạm ngưng hồ sơ.","ok");}async function deleteCurrentChildProfile(){const cid=Number(document.getElementById("mgmtChildSelect")?.value||window.CURRENT_CHILD_ID||0);if(!cid)return;if(!confirm("Xóa vĩnh viễn hồ sơ #"+cid+"?"))return;const r=await fetch("/api/children/"+cid,{method:"DELETE",credentials:"same-origin",headers:{"X-CSRF-Token":getCsrfToken()}});if(!r.ok){setMgmtNotice("Lỗi xóa hồ sơ.","error");return;}window.CURRENT_CHILD_ID=null;await refreshMgmtChildren(null);if(typeof loadChildren==="function")await loadChildren();setMgmtNotice("Đã xóa hồ sơ.","ok");}function updFab(){const f=document.getElementById("scrollNavFab"),b=document.getElementById("btnScrollCue");if(!f||!b)return;const d=document.documentElement;const can=(d.scrollHeight-window.innerHeight)>80;f.style.display=can?"block":"none";if(!can)return;const nb=(window.scrollY+window.innerHeight)>=(d.scrollHeight-140);b.textContent=nb?"↑":"↓";}function handleScrollCue(){const d=document.documentElement;const nb=(window.scrollY+window.innerHeight)>=(d.scrollHeight-140);if(nb)window.scrollTo({top:0,behavior:"smooth"});else document.getElementById("childMgmtCard")?.scrollIntoView({behavior:"smooth",block:"center"});}window.addEventListener("DOMContentLoaded",()=>{refreshMgmtChildren().catch(()=>{});updFab();});window.addEventListener("scroll",updFab,{passive:true});window.addEventListener("resize",updFab,{passive:true});</script><!-- /scrollNavFab -->
+
+
+
+
+<script id="ogkMgmtTabScope">
+(function () {
+  const CARD_ID = "childMgmtCard";
+
+  function findProfilesContainer() {
+    // Ưu tiên tìm panel/section chứa "Thêm hồ sơ trẻ mới" hoặc "Ghép đôi thiết bị Windows"
+    const markers = ["Thêm hồ sơ trẻ mới", "Ghép đôi thiết bị Windows"];
+    for (const m of markers) {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeValue && n.nodeValue.includes(m)) {
+          let el = n.parentElement;
+          while (el && el !== document.body) {
+            const tag = el.tagName;
+            const idOrCls = ((el.id || "") + " " + (el.className || "")).toLowerCase();
+            if (
+              (tag === "SECTION" || idOrCls.includes("tab") || idOrCls.includes("panel") || idOrCls.includes("page")) &&
+              el.parentElement !== document.body
+            ) {
+              return el;
+            }
+            // Nếu là grid 2 cột chứa card Thêm hồ sơ trẻ mới, lấy parent của grid
+            if (tag === "DIV" && el.querySelectorAll(".card").length >= 2) {
+              return el;
+            }
+            el = el.parentElement;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function isOnProfilesTab() {
+    // Kiểm tra các tab/nav item đang active
+    const candidates = Array.from(document.querySelectorAll(
+      "nav a, nav button, aside a, aside button, [role='tab'], .nav-link, .tab-btn, .sidebar a, .sidebar button, .menu-item"
+    ));
+    const activeEls = candidates.filter(el => {
+      const cls = (el.className || "").toLowerCase();
+      return (
+        el.getAttribute("aria-selected") === "true" ||
+        el.dataset.active === "true" ||
+        /(active|is-active|current|selected)/.test(cls)
+      );
+    });
+    if (activeEls.length) {
+      const labels = activeEls.map(el => (el.textContent || "").trim()).join(" | ");
+      if (labels.includes("Hồ sơ")) return true;
+      if (labels.includes("Yêu cầu") || labels.includes("Điều khiển") || labels.includes("Tổng quan") || labels.includes("Báo cáo") || labels.includes("Lọc web") || labels.includes("Ứng dụng")) {
+        return false;
+      }
+    }
+
+    // Fallback theo nội dung đang hiển thị thật trên màn hình
+    const addHeading = Array.from(document.querySelectorAll("h1,h2,h3,h4,strong,div")).find(
+      el => el.children.length === 0 && (el.textContent || "").includes("Thêm hồ sơ trẻ mới")
+    );
+    if (!addHeading) return false;
+    const r = addHeading.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function syncCardPlacement() {
+    const card = document.getElementById(CARD_ID);
+    if (!card) return;
+
+    const host = findProfilesContainer();
+    if (host && card.parentElement !== host) {
+      host.appendChild(card);
+    }
+
+    const show = isOnProfilesTab();
+    card.style.setProperty("display", show ? "block" : "none", "important");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    syncCardPlacement();
+    setTimeout(syncCardPlacement, 120);
+    setTimeout(syncCardPlacement, 400);
+  });
+  document.addEventListener("click", () => {
+    setTimeout(syncCardPlacement, 40);
+    setTimeout(syncCardPlacement, 180);
+  }, true);
+  window.addEventListener("hashchange", syncCardPlacement);
+  window.addEventListener("popstate", syncCardPlacement);
+
+  const obs = new MutationObserver(() => {
+    syncCardPlacement();
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "aria-selected"] });
+  });
+})();
+</script>
+
+
+<script id="ogkMgmtSyncFix">
+(function () {
+  function resolveChildActive(item) {
+    if (!item) return true;
+    if (typeof item.is_active === "boolean") return item.is_active;
+    if (typeof item.is_active === "number") return item.is_active !== 0;
+    if (typeof item.active === "boolean") return item.active;
+    if (typeof item.active === "number") return item.active !== 0;
+    if (typeof item.is_paused === "boolean") return !item.is_paused;
+    if (typeof item.status === "string") {
+      const s = item.status.toLowerCase();
+      if (["paused", "suspended", "inactive", "disabled"].includes(s)) return false;
+    }
+    return true;
+  }
+
+  window.syncMgmtUI = function syncMgmtUI() {
+    const s = document.getElementById("mgmtChildSelect");
+    const b = document.getElementById("childActiveBadge");
+    const btn = document.getElementById("btnToggleChildActive");
+    const hint = document.getElementById("childToggleHint");
+    if (!s || !b || !btn) return;
+
+    const list = Array.isArray(window.CHILD_MGMT_LIST) ? window.CHILD_MGMT_LIST : [];
+    const prevSelected = Number(s.value || window.CURRENT_CHILD_ID || 0);
+
+    s.innerHTML = "";
+    list.forEach(c => {
+      const active = resolveChildActive(c);
+      const o = document.createElement("option");
+      o.value = String(c.id);
+      o.textContent =
+        c.name +
+        (c.age ? ` (${c.age}t)` : "") +
+        (active ? "" : " · [Đang tạm ngưng]");
+      s.appendChild(o);
+    });
+
+    const cur =
+      (prevSelected && list.some(x => Number(x.id) === prevSelected) ? prevSelected : 0) ||
+      Number(window.CURRENT_CHILD_ID || list[0]?.id || 0);
+
+    if (!cur || !list.length) {
+      b.textContent = "Chưa có hồ sơ";
+      b.classList.add("is-paused");
+      btn.textContent = "Tạm ngưng hồ sơ";
+      btn.classList.remove("is-paused");
+      btn.disabled = true;
+      if (hint) { hint.textContent = ""; hint.classList.remove("is-paused"); }
+      return;
+    }
+
+    btn.disabled = false;
+    window.CURRENT_CHILD_ID = cur;
+    s.value = String(cur);
+
+    const item = list.find(x => Number(x.id) === cur);
+    const active = resolveChildActive(item);
+
+    b.textContent = active ? "Đang hoạt động" : "Đang tạm ngưng";
+    b.classList.toggle("is-paused", !active);
+
+    btn.textContent = active ? "Tạm ngưng hồ sơ" : "Bật lại hồ sơ";
+    btn.setAttribute("aria-pressed", active ? "false" : "true");
+    btn.classList.toggle("is-paused", !active);
+
+    if (hint) {
+      hint.textContent = active
+        ? "Hồ sơ đang hoạt động — bấm nút xanh ngọc để tạm ngưng."
+        : "Hồ sơ đang tạm ngưng — bấm nút cam để bật lại.";
+      hint.classList.toggle("is-paused", !active);
+    }
+  };
+
+  const origRefresh = window.refreshMgmtChildren;
+  if (typeof origRefresh === "function") {
+    window.refreshMgmtChildren = async function (pId) {
+      await origRefresh(pId);
+      if (typeof CHILD_MGMT_LIST !== "undefined") {
+        window.CHILD_MGMT_LIST = CHILD_MGMT_LIST;
+      }
+      window.syncMgmtUI();
+    };
+  }
+
+  document.addEventListener("change", (e) => {
+    if (e.target && e.target.id === "mgmtChildSelect") {
+      window.CURRENT_CHILD_ID = Number(e.target.value || 0) || null;
+      window.syncMgmtUI();
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
 

@@ -3,6 +3,7 @@ Day du API: /auth, /enroll, /policy, /events, /commands, /reports, /audit, /requ
 va 2 giao dien Web: App Phu huynh (/parent) + May cua Tre (/child).
 """
 from __future__ import annotations
+from typing import Optional
 
 import asyncio
 import datetime
@@ -97,8 +98,22 @@ async def _retention_loop() -> None:
 
 
 @asynccontextmanager
+
+def _ensure_children_is_active_column():
+    try:
+        from sqlalchemy import inspect, text
+        insp = inspect(engine)
+        if "children" in insp.get_table_names():
+            cols = {c["name"] for c in insp.get_columns("children")}
+            if "is_active" not in cols:
+                with engine.begin() as conn:
+                    conn.execute(text("ALTER TABLE children ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1"))
+    except Exception:
+        pass
+
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _ensure_children_is_active_column()
     db = SessionLocal()
     try:
         seed_demo_data(db)
@@ -112,11 +127,15 @@ async def lifespan(_app: FastAPI):
         task.cancel()
 
 
-app = FastAPI(
-    title="OGK — Người Bạn Đồng Hành",
+import os as _ogk_os
+_OGK_DOCS = _ogk_os.getenv("OGK_ENABLE_DOCS", "0").strip().lower() in ("1", "true", "yes")
+app = FastAPI(title="OGK — Người Bạn Đồng Hành",
     description="Hệ thống hỗ trợ quản lý việc sử dụng máy tính của trẻ em — Minh bạch & Đồng thuận | SV: Huỳnh Nhật Hiếu (MSSV: 24810205)",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url="/docs" if _OGK_DOCS else None,
+    redoc_url="/redoc" if _OGK_DOCS else None,
+    openapi_url="/openapi.json" if _OGK_DOCS else None,
 )
 
 templates = Jinja2Templates(directory=str(BASE_DIR / "server" / "templates"))
@@ -552,6 +571,7 @@ def list_children(sess: UserSession = Depends(require_session), db: Session = De
             "name": c.name,
             "age": c.age,
             "age_profile": c.age_profile,
+            "is_active": int(getattr(c, "is_active", 1) if getattr(c, "is_active", 1) is not None else 1),
             "consent_recorded_at": c.consent_recorded_at.isoformat() if c.consent_recorded_at else None,
             "consent_note": c.consent_note,
             "devices": devs,
@@ -596,8 +616,131 @@ def create_child(
     db.commit()
     return {"ok": True, "child_id": child.id}
 
+@app.post("/api/children/{child_id}/toggle-active")
+def toggle_child_active(
+    child_id: int,
+    request: Request,
+    sess: UserSession = Depends(require_parent_or_admin),
+    db: Session = Depends(get_db),
+):
+    child = get_owned_child_or_404(db, sess.user, child_id, require_write=True)
+    current = int(getattr(child, "is_active", 1) if getattr(child, "is_active", 1) is not None else 1)
+    new_val = 0 if current else 1
+    child.is_active = new_val
+    record_audit(
+        db, child.id, sess.user, get_client_ip(request),
+        "toggle_child_active", {"is_active": current}, {"is_active": new_val},
+    )
+    db.commit()
+    return {"ok": True, "child_id": child.id, "is_active": new_val}
+
+
+@app.delete("/api/children/{child_id}")
+def delete_child_profile(
+    child_id: int,
+    request: Request,
+    sess: UserSession = Depends(require_parent_or_admin),
+    db: Session = Depends(get_db),
+):
+    child = get_owned_child_or_404(db, sess.user, child_id, require_write=True)
+    snapshot = {"id": child.id, "name": child.name}
+
+    dev_ids = [d.id for d in db.query(Device).filter(Device.child_id == child.id).all()]
+    if dev_ids:
+        db.query(PendingCommand).filter(PendingCommand.device_id.in_(dev_ids)).delete(synchronize_session=False)
+
+    for model_name in ("EnrollmentCode", "Event", "Policy", "Device"):
+        mdl = globals().get(model_name)
+        if mdl is not None and hasattr(mdl, "child_id"):
+            db.query(mdl).filter(mdl.child_id == child.id).delete(synchronize_session=False)
+
+    db.query(User).filter(User.child_id == child.id).update({User.child_id: None}, synchronize_session=False)
+
+    try:
+        db.query(AuditLog).filter(AuditLog.child_id == child.id).delete(synchronize_session=False)
+    except Exception:
+        pass
+
+    db.delete(child)
+    db.commit()
+    return {"ok": True, "deleted_child_id": child_id, "deleted": snapshot}
+
+
 
 # ----------------- /enroll (Enrollment 8-char code + refresh + revoke) -----------------
+
+
+class ChildUpdateIn(BaseModel):
+    name: Optional[str] = None
+    age: Optional[int] = None
+    age_profile: Optional[str] = None
+
+
+@app.patch("/api/children/{child_id}")
+def update_child_profile(
+    child_id: int,
+    payload: ChildUpdateIn,
+    request: Request,
+    sess: UserSession = Depends(require_parent_or_admin),
+    db: Session = Depends(get_db),
+):
+    child = get_owned_child_or_404(db, sess.user, child_id, require_write=True)
+    before = {"name": child.name, "age": child.age, "age_profile": child.age_profile}
+
+    if payload.name is not None:
+        clean_name = payload.name.strip()
+        if not clean_name:
+            raise HTTPException(status_code=400, detail="Tên hồ sơ không được rỗng")
+        child.name = clean_name
+    if payload.age is not None:
+        if payload.age < 1 or payload.age > 18:
+            raise HTTPException(status_code=400, detail="Tuổi phải nằm trong khoảng 1..18")
+        child.age = payload.age
+    if payload.age_profile is not None:
+        clean_profile = payload.age_profile.strip()
+        if clean_profile:
+            child.age_profile = clean_profile
+
+    after = {"name": child.name, "age": child.age, "age_profile": child.age_profile}
+    record_audit(
+        db, child.id, sess.user, get_client_ip(request),
+        "update_child_profile", before, after,
+    )
+    db.commit()
+    db.refresh(child)
+    return {
+        "ok": True,
+        "child": {
+            "id": child.id,
+            "name": child.name,
+            "age": child.age,
+            "age_profile": child.age_profile,
+            "is_active": int(getattr(child, "is_active", 1) if getattr(child, "is_active", 1) is not None else 1),
+        },
+    }
+
+
+@app.delete("/api/devices/{device_id}")
+def delete_device(
+    device_id: int,
+    request: Request,
+    sess: UserSession = Depends(require_parent_or_admin),
+    db: Session = Depends(get_db),
+):
+    dev = db.query(Device).filter(Device.id == device_id).first()
+    if not dev:
+        raise HTTPException(status_code=404, detail="Không tìm thấy thiết bị")
+    get_owned_child_or_404(db, sess.user, dev.child_id, require_write=True)
+
+    snapshot = {"id": dev.id, "child_id": dev.child_id, "name": getattr(dev, "name", None)}
+    db.query(PendingCommand).filter(PendingCommand.device_id == dev.id).delete(synchronize_session=False)
+    record_audit(
+        db, dev.child_id, sess.user, get_client_ip(request),
+        "delete_device", snapshot, None,
+    )
+    db.delete(dev)
+    db.commit()
+    return {"ok": True, "deleted_device_id": device_id, "deleted": snapshot}
 
 @app.post("/enroll/code")
 def create_enroll_code(

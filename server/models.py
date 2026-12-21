@@ -67,6 +67,7 @@ class Child(Base):
     name = Column(String(100), nullable=False)
     age = Column(Integer, nullable=False, default=11)
     age_profile = Column(String(32), nullable=False, default="balanced_9_11")
+    is_active = Column(Integer, nullable=False, default=1)
     consent_recorded_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
     consent_note = Column(Text, nullable=False, default="")
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
