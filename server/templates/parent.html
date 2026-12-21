@@ -6,6 +6,46 @@
   <title>App Phụ huynh — Người Bạn Đồng Hành (OGK)</title>
   <link rel="stylesheet" href="/static/style.css?v=2" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+
+/* Custom Dropdown chon ho so con */
+.child-dd { position: relative; margin-top: 6px; user-select: none; }
+.child-dd-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px;
+  cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #1e293b;
+  transition: all 0.2s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.child-dd-btn:hover, .child-dd.open .child-dd-btn {
+  border-color: #0f766e; background: #f0fdfa; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+.child-dd-arrow { transition: transform 0.2s ease; color: #64748b; font-size: 0.75rem; }
+.child-dd.open .child-dd-arrow { transform: rotate(180deg); color: #0f766e; }
+.child-dd-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50;
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 6px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+  opacity: 0; transform: translateY(-6px); pointer-events: none; transition: all 0.18s ease;
+}
+.child-dd.open .child-dd-menu { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.child-dd-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 10px; border-radius: 10px; cursor: pointer;
+  color: #334155; font-size: 0.88rem; transition: all 0.16s ease;
+}
+.child-dd-item:hover { background: #f0fdfa; color: #0f766e; transform: translateX(3px); }
+.child-dd-item.active { background: #ccfbf1; color: #0f766e; font-weight: 700; }
+.child-dd-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.child-dd-avt {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  background: #0f766e; color: #fff; font-size: 0.72rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.child-dd-item:not(.active) .child-dd-avt { background: #e2e8f0; color: #475569; }
+.child-dd-item:hover .child-dd-avt { background: #0f766e; color: #fff; }
+.child-dd-age { font-size: 0.76rem; color: #64748b; font-weight: 500; }
+
+</style>
 </head>
 <body>
   <div class="container">
@@ -53,8 +93,15 @@
         </div>
 
         <div style="margin-bottom:12px;">
-          <label style="font-size:0.76rem; color:var(--muted); font-weight:700;">CHỌN HỒ SƠ CON (1:n)</label>
-          <select id="childSelector" onchange="onSelectChild()" style="margin-top:4px;"></select>
+          <label style="font-size:0.76rem; color:var(--muted); font-weight:700;">CHỌN HỒ SƠ CON</label>
+          <select id="childSelector" onchange="onSelectChild()" style="display:none;"></select>
+          <div class="child-dd" id="childDropdown">
+            <button type="button" class="child-dd-btn" onclick="toggleChildDropdown(event)">
+              <span class="child-dd-left" id="childDdLabel">Đang tải...</span>
+              <span class="child-dd-arrow">▼</span>
+            </button>
+            <div class="child-dd-menu" id="childDdMenu"></div>
+          </div>
         </div>
         </div>
 
@@ -458,6 +505,7 @@
       if (!CHILDREN.length) {
         CURRENT_CHILD_ID = null;
         sel.innerHTML = `<option value="">Chưa có hồ sơ trẻ</option>`;
+        renderChildDropdown();
         syncChildSwitchLink();
         document.getElementById("ovTitle").textContent = "Tổng quan — Chưa có hồ sơ trẻ";
         document.getElementById("ovSub").textContent = "Hãy vào tab Hồ sơ & Độ tuổi để thêm hồ sơ con trước khi xem Máy của Trẻ.";
@@ -467,9 +515,44 @@
       if (!CURRENT_CHILD_ID || !CHILDREN.some(c => c.id === CURRENT_CHILD_ID)) {
         CURRENT_CHILD_ID = CHILDREN[0].id;
       }
+      renderChildDropdown();
       sel.value = CURRENT_CHILD_ID;
       syncChildSwitchLink();
       await refreshChildData();
+    }
+
+    function getInitials(name) {
+      return (name || "?").trim().split(/\s+/).slice(-2).map(w => w[0]).join("").toUpperCase();
+    }
+    function toggleChildDropdown(e) {
+      e.stopPropagation();
+      document.getElementById("childDropdown").classList.toggle("open");
+    }
+    document.addEventListener("click", () => {
+      const dd = document.getElementById("childDropdown");
+      if (dd) dd.classList.remove("open");
+    });
+    function renderChildDropdown() {
+      const label = document.getElementById("childDdLabel");
+      const menu = document.getElementById("childDdMenu");
+      if (!label || !menu) return;
+      if (!CHILDREN.length) {
+        label.innerHTML = `<span style="color:#64748b;">Ch\u01b0a c\u00f3 h\u1ed3 s\u01a1 tr\u1ebb</span>`;
+        menu.innerHTML = `<div class="child-dd-item" style="pointer-events:none;color:#94a3b8;">Ch\u01b0a c\u00f3 h\u1ed3 s\u01a1</div>`;
+        return;
+      }
+      const cur = CHILDREN.find(c => c.id === CURRENT_CHILD_ID) || CHILDREN[0];
+      label.innerHTML = `<span class="child-dd-avt">${getInitials(cur.name)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cur.name} <span class="child-dd-age">(${cur.age}t)</span></span>`;
+      menu.innerHTML = CHILDREN.map(c => {
+        const isAct = c.id === CURRENT_CHILD_ID;
+        return `<div class="child-dd-item ${isAct ? "active" : ""}" onclick="pickChild(${c.id})"><div class="child-dd-left"><span class="child-dd-avt">${getInitials(c.name)}</span><span>${c.name} <span class="child-dd-age">(${c.age} tu\u1ed5i)</span></span></div>${isAct ? "<span>\u2713</span>" : ""}</div>`;
+      }).join("");
+    }
+    async function pickChild(id) {
+      document.getElementById("childDropdown").classList.remove("open");
+      document.getElementById("childSelector").value = String(id);
+      await onSelectChild();
+      renderChildDropdown();
     }
 
     async function onSelectChild() {
@@ -741,10 +824,53 @@
           lines.push(`<strong>Lọc web:</strong> ${cats}`);
         }
         if (!lines.length) {
-          return `<code style="white-space:pre-wrap; word-break:break-word;">${JSON.stringify(val, null, 2)}</code>`;
+          if (action.startsWith("resolve_request")) {
+            const stMap = { approved: "Đã duyệt", denied: "Từ chối", modified: "Đã điều chỉnh" };
+            const st = stMap[val.status] || val.status || action.split(":")[1] || "";
+            if (st) lines.push(`<strong>Kết quả:</strong> ${st}`);
+            if (val.parent_response) lines.push(`<strong>Phản hồi:</strong> ${val.parent_response}`);
+          } else if (action.startsWith("remote_command")) {
+            const cmdMap = {
+              break_15m: "Cho nghỉ 15 phút",
+              add_time: "Cộng thêm thời gian",
+              lock_now: "Khóa máy ngay",
+              unlock: "Mở khóa máy",
+              pause_today: "Tạm dừng hôm nay",
+            };
+            const cmdKey = val.command || action.split(":")[1] || "";
+            lines.push(`<strong>Lệnh:</strong> ${cmdMap[cmdKey] || cmdKey}`);
+            if (val.minutes !== undefined) lines.push(`<strong>Thời lượng:</strong> ${val.minutes} phút`);
+            if (val.bonus_minutes_today !== undefined) lines.push(`<strong>Thưởng hôm nay:</strong> +${val.bonus_minutes_today} phút`);
+            if (val.paused_today !== undefined) lines.push(`<strong>Tạm dừng hôm nay:</strong> ${val.paused_today ? "Có" : "Không"}`);
+          } else if (action === "generate_enrollment_code") {
+            if (val.device_name) lines.push(`<strong>Thiết bị:</strong> ${val.device_name}`);
+            if (val.expires_at) lines.push(`<strong>Hết hạn lúc:</strong> ${new Date(val.expires_at).toLocaleString("vi-VN")}`);
+          } else if (action === "erase_all_child_data") {
+            if (val.events_count !== undefined) lines.push(`<strong>Sự kiện còn lại:</strong> ${val.events_count}`);
+            if (val.requests_count !== undefined) lines.push(`<strong>Yêu cầu còn lại:</strong> ${val.requests_count}`);
+          }
+          if (!lines.length) {
+            return `<code style="white-space:pre-wrap; word-break:break-word;">${JSON.stringify(val, null, 2)}</code>`;
+          }
         }
         return lines.join("<br>") +
           `<details style="margin-top:4px; color:var(--muted);"><summary style="cursor:pointer; font-size:0.74rem;">Xem JSON gốc</summary><code style="white-space:pre-wrap; word-break:break-word;">${JSON.stringify(val, null, 2)}</code></details>`;
+      };
+
+      const formatAuditAction = (action) => {
+        const map = {
+          update_policy: "Cập nhật luật",
+          generate_enrollment_code: "Tạo mã ghép đôi",
+          erase_all_child_data: "Xóa toàn bộ dữ liệu",
+          "resolve_request:approved": "Duyệt yêu cầu",
+          "resolve_request:denied": "Từ chối yêu cầu",
+          "remote_command:break_15m": "Cho nghỉ 15p",
+          "remote_command:add_time": "Cộng thêm giờ",
+          "remote_command:lock_now": "Khóa máy ngay",
+          "remote_command:unlock": "Mở khóa máy",
+          "remote_command:pause_today": "Tạm dừng hôm nay",
+        };
+        return map[action] || action;
       };
 
       document.getElementById("auditTableBody").innerHTML = audit.items.map(a => `
@@ -752,7 +878,7 @@
           <td style="white-space:nowrap;">${new Date(a.created_at).toLocaleString("vi-VN")}</td>
           <td style="white-space:nowrap;"><strong>${a.actor}</strong> <span style="color:var(--muted);">(${a.role})</span></td>
           <td style="white-space:nowrap;"><code>${a.ip}</code></td>
-          <td style="white-space:nowrap;"><span class="pill pill-cat">${a.action}</span></td>
+          <td style="white-space:nowrap;"><span class="pill pill-cat" title="${a.action}">${formatAuditAction(a.action)}</span></td>
           <td style="font-size:0.8rem; line-height:1.45;">${formatAuditChange(a.action, a.new_value)}</td>
         </tr>`).join("");
     }

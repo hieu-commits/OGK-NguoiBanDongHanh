@@ -1306,6 +1306,53 @@ def get_audit_logs(
     }
 
 
+@app.post("/api/demo/seed-usage/{child_id}")
+def seed_demo_usage(
+    child_id: int,
+    sess: UserSession = Depends(require_parent_or_admin),
+    db: Session = Depends(get_db),
+):
+    """Tao du lieu mau 7 ngay (app_stop) de bieu do hien thi dep khi demo."""
+    child = get_owned_child_or_404(db, sess.user, child_id, require_write=True)
+    if not child.devices:
+        raise HTTPException(status_code=400, detail="Can ghep doi it nhat 1 thiet bi truoc khi tao du lieu mau.")
+
+    dev = child.devices[0]
+    policy_id = child.policy.id if child.policy else 1
+    now = utcnow()
+    sample_days = [
+        (6, [("chrome.exe", 2400), ("word.exe", 1800)]),
+        (5, [("chrome.exe", 3000), ("code.exe", 1500)]),
+        (4, [("word.exe", 2100), ("notepad.exe", 900)]),
+        (3, [("chrome.exe", 3600), ("code.exe", 2400)]),
+        (2, [("chrome.exe", 1800), ("word.exe", 2700)]),
+        (1, [("chrome.exe", 4200), ("notepad.exe", 1200)]),
+        (0, [("chrome.exe", 1500), ("code.exe", 1200)]),
+    ]
+
+    inserted = 0
+    for days_ago, apps in sample_days:
+        ts = now - datetime.timedelta(days=days_ago, hours=1)
+        for app_name, dur in apps:
+            ikey = f"demo-seed-{child.id}-{ts.date().isoformat()}-{app_name}"
+            if db.query(Event).filter(Event.idempotency_key == ikey).first():
+                continue
+            db.add(Event(
+                ts=ts,
+                device_id=dev.id,
+                child_id=child.id,
+                type="app_stop",
+                subject=app_name,
+                duration_sec=dur,
+                policy_id=policy_id,
+                idempotency_key=ikey,
+            ))
+            inserted += 1
+
+    db.commit()
+    return {"ok": True, "inserted": inserted}
+
+
 @app.delete("/reports/{child_id}/all-data")
 async def erase_all_child_data(
     child_id: int,
