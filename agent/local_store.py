@@ -191,3 +191,39 @@ class LocalAgentStore:
         with self._conn() as conn:
             conn.execute("DELETE FROM event_queue")
             conn.execute("DELETE FROM kv_store WHERE k IN ('daily_usage', 'clock_anchor')")
+
+
+def ensure_applied_commands_table(conn) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS applied_commands (
+            command_id INTEGER PRIMARY KEY,
+            applied_at TEXT NOT NULL,
+            version INTEGER
+        )
+        """
+    )
+
+def is_command_applied(db_path: str, command_id: int) -> bool:
+    import sqlite3
+    with sqlite3.connect(db_path) as conn:
+        ensure_applied_commands_table(conn)
+        row = conn.execute(
+            "SELECT 1 FROM applied_commands WHERE command_id = ?",
+            (int(command_id),),
+        ).fetchone()
+        return row is not None
+
+def mark_command_applied(db_path: str, command_id: int, version: int | None = None) -> None:
+    import sqlite3
+    from datetime import datetime, timezone
+    with sqlite3.connect(db_path) as conn:
+        ensure_applied_commands_table(conn)
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO applied_commands (command_id, applied_at, version)
+            VALUES (?, ?, ?)
+            """,
+            (int(command_id), datetime.now(timezone.utc).isoformat(), version),
+        )
+        conn.commit()

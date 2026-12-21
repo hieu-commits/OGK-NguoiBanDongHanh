@@ -1347,6 +1347,46 @@ async def erase_all_child_data(
     return {"ok": True, "deleted_events": deleted_events, "deleted_requests": deleted_reqs}
 
 
+# --- OGK_API_COMMANDS_LIST ---
+@app.get("/api/commands/{child_id}")
+def list_child_commands(child_id: int, request: Request, db: Session = Depends(get_db)):
+    sess = get_current_session(request, db)
+    if not sess or not getattr(sess, "user", None):
+        raise HTTPException(status_code=401, detail="Chưa đăng nhập")
+    user = sess.user
+    child = db.query(Child).filter(Child.id == child_id).first()
+    if not child:
+        raise HTTPException(status_code=404, detail="Không tìm thấy hồ sơ trẻ")
+    owner_id = getattr(child, "parent_id", None)
+    if owner_id is None:
+        owner_id = getattr(child, "owner_id", None)
+    if getattr(user, "role", None) != "admin" and owner_id != user.id:
+        raise HTTPException(status_code=403, detail="Không có quyền truy cập hồ sơ này")
+    devices = db.query(Device).filter(Device.child_id == child_id).all()
+    dev_ids = [d.id for d in devices]
+    if not dev_ids:
+        return {"commands": []}
+    rows = (
+        db.query(PendingCommand)
+        .filter(PendingCommand.device_id.in_(dev_ids))
+        .order_by(PendingCommand.id.desc())
+        .limit(15)
+        .all()
+    )
+    items = []
+    for r in rows:
+        created = getattr(r, "created_at", None)
+        acked = getattr(r, "acked_at", None)
+        items.append({
+            "id": r.id,
+            "device_id": r.device_id,
+            "command": r.command,
+            "status": r.status,
+            "created_at": created.isoformat() if hasattr(created, "isoformat") else (str(created) if created else None),
+            "acked_at": acked.isoformat() if hasattr(acked, "isoformat") else (str(acked) if acked else None),
+        })
+    return {"commands": items}
+
 @app.post("/commands/{command_id}/ack")
 def ack_command(
     command_id: int,

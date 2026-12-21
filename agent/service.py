@@ -293,9 +293,71 @@ class OGKAgentCore:
         except Exception as e:
             return {"ok": False, "detail": str(e)}
 
+
+    # --- OGK_ACK_IDEMPOTENCY_PATCH ---
+    def _agent_db_path(self) -> str | None:
+        store = getattr(self, "store", None)
+        for attr in ("db_path", "path", "sqlite_path"):
+            val = getattr(store, attr, None)
+            if val:
+                return str(val)
+        return None
+
+    def _post_command_ack(self, command_id: int, version: int | None = None, note: str = "applied") -> None:
+        if not self.creds:
+            return
+        try:
+            with self._http_client() as client:
+                body = {
+                    "device_id": self.creds.get("device_id"),
+                    "applied_version": version,
+                    "result_note": note,
+                }
+                r = client.post(f"/commands/{int(command_id)}/ack", headers=self._auth_headers(), json=body)
+                if r.status_code == 401 and self.refresh_access_token():
+                    r = client.post(f"/commands/{int(command_id)}/ack", headers=self._auth_headers(), json=body)
+        except Exception as e:
+            print(f"[ACK] Loi gui HTTP ACK cho command_id={command_id}: {e}")
+
+    def _should_skip_rollback_policy(self, msg: dict) -> bool:
+        payload = msg.get("payload") or {}
+        incoming_ver = payload.get("policy_version") if "policy_version" in payload else msg.get("policy_version")
+        if incoming_ver is None:
+            return False
+        try:
+            inc = int(incoming_ver)
+            cur = int((self.policy or {}).get("version", 0))
+            if inc < cur:
+                print(f"[Policy] Tu choi rollback policy_version={inc} < hien tai={cur}")
+                return True
+        except Exception:
+            pass
+        return False
+
     def handle_remote_command(self, msg: dict[str, Any]) -> None:
         cmd = msg.get("command")
         payload = msg.get("payload") or {}
+        raw_cmd_id = msg.get("command_id") if msg.get("command_id") is not None else payload.get("command_id")
+        cmd_id = None
+        if raw_cmd_id is not None:
+            try:
+                cmd_id = int(raw_cmd_id)
+            except Exception:
+                cmd_id = None
+        db_path = self._agent_db_path()
+        if cmd_id is not None and db_path:
+            try:
+                from agent.local_store import is_command_applied
+                if is_command_applied(db_path, cmd_id):
+                    print(f"[Command] Bo qua lenh trung (da ap dung): command_id={cmd_id}")
+                    self._post_command_ack(cmd_id, version=payload.get("policy_version"), note="duplicate_skipped")
+                    return
+            except Exception as e:
+                print(f"[Command] Loi kiem tra applied_commands: {e}")
+        if cmd == "policy_updated" and self._should_skip_rollback_policy(msg):
+            if cmd_id is not None:
+                self._post_command_ack(cmd_id, version=payload.get("policy_version"), note="rollback_rejected")
+            return
         print(f"[Command] Nhan lenh khan: {cmd} {payload}")
         if cmd == "policy_updated":
             self.sync_policy()
@@ -319,6 +381,15 @@ class OGKAgentCore:
         elif cmd == "revoked":
             self._on_alert("revoked", "Thiết bị đã được phụ huynh gỡ kết nối.", {})
             self.stop()
+        if cmd_id is not None:
+            ver = payload.get("policy_version")
+            if db_path:
+                try:
+                    from agent.local_store import mark_command_applied
+                    mark_command_applied(db_path, cmd_id, int(ver) if ver is not None else None)
+                except Exception as e:
+                    print(f"[Command] Loi ghi applied_commands: {e}")
+            self._post_command_ack(cmd_id, version=ver, note=f"applied:{cmd}")
 
     async def _ws_loop(self) -> None:
         try:

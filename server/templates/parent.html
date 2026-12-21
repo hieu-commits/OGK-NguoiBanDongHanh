@@ -317,6 +317,14 @@
               <button class="btn" onclick="sendRemote('unlock', 0)">Mở khóa</button>
             </div>
           </div>
+<!-- OGK_CMD_STATUS_UI -->
+<div id="cmdStatusBox" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+    <div><strong>Lịch sử &amp; trạng thái lệnh</strong> <span style="color:#64748b;font-size:12px;">(mới nhất lên trước)</span></div>
+    <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="loadCommandStatuses()">Làm mới</button>
+  </div>
+  <div id="cmdStatusList" style="color:#64748b;">Chưa có dữ liệu lệnh.</div>
+</div>
 
           <div class="card" id="remoteStatusBar" style="background:#f2f7f6; font-size:0.86rem; color:var(--muted);"></div>
         </section>
@@ -798,6 +806,9 @@
       });
       showToast(`Đã gửi lệnh "${cmd}" (WebSocket: ${res.pushed_realtime_ws}, Hàng đợi: ${res.queued_for_heartbeat})`);
       await refreshChildData();
+        if (typeof loadCommandStatuses === "function") {
+          setTimeout(loadCommandStatuses, 300);
+        }
     }
 
     function renderProfile(child) {
@@ -875,3 +886,50 @@
   </script>
 </body>
 </html>
+
+<script>
+// OGK_CMD_STATUS_HELPER
+const CMD_LABELS = {
+  add_time: "Cộng thêm giờ",
+  lock_now: "Khóa máy ngay",
+  pause_today: "Tạm dừng giới hạn hôm nay",
+  break_15m: "Cho nghỉ 15 phút",
+  unlock: "Mở khóa",
+};
+function formatCmdName(cmd) {
+  const k = (cmd || "").trim().toLowerCase();
+  return CMD_LABELS[k] || cmd || "Lệnh";
+}
+function renderCmdBadge(status) {
+  const s = (status || "pending").toLowerCase();
+  let bg = "#fef3c7", fg = "#92400e", label = "Đang chờ máy con";
+  if (s === "acked") { bg = "#dcfce7"; fg = "#166534"; label = "Đã xác nhận"; }
+  else if (s === "sent") { bg = "#e0f2fe"; fg = "#075985"; label = "Đã gửi"; }
+  else if (s === "pending" || s === "queued") { bg = "#fef3c7"; fg = "#92400e"; label = "Đang chờ máy con"; }
+  return `<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:${bg};color:${fg};font-weight:600;font-size:12px;">${label}</span>`;
+}
+async function loadCommandStatuses() {
+  const el = document.getElementById("cmdStatusList");
+  if (!el || typeof CURRENT_CHILD_ID === "undefined" || !CURRENT_CHILD_ID) return;
+  try {
+    const r = await fetch(`/api/commands/${CURRENT_CHILD_ID}`, { credentials: "same-origin" });
+    if (!r.ok) return;
+    const data = await r.json();
+    const list = data.commands || [];
+    if (!list.length) {
+      el.innerHTML = "Chưa có lệnh nào được gửi cho hồ sơ này.";
+      return;
+    }
+    el.innerHTML = list.slice(0, 6).map(c =>
+      `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #e2e8f0;">
+        <span><strong>${formatCmdName(c.command)}</strong> <span style="color:#94a3b8;font-size:12px;">(#${c.id})</span></span>
+        ${renderCmdBadge(c.status)}
+      </div>`
+    ).join("");
+  } catch (_) {}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(loadCommandStatuses, 600);
+  setInterval(loadCommandStatuses, 8000);
+});
+</script>
