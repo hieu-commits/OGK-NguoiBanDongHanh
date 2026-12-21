@@ -408,16 +408,17 @@ class OGKAgentCore:
                 continue
             ws_url = f"{ws_scheme}://{parsed.netloc}/ws/agent/{self.creds['device_id']}?token={self.creds['access_token']}"
             try:
-                async with websockets.connect(ws_url, ssl=ssl_ctx) as ws:
-                    print("[WS] Da ket noi WebSocket nhan lenh khan (< 5 giay)!")
-                    while not self._stop.is_set():
-                        raw = await asyncio.wait_for(ws.recv(), timeout=30.0)
-                        msg = json.loads(raw)
-                        self.handle_remote_command(msg)
-                        if msg.get("command_id"):
-                            await ws.send(json.dumps({"type": "ack", "command_id": msg["command_id"]}))
-            except asyncio.TimeoutError:
-                continue
+                async with websockets.connect(ws_url, ssl=ssl_ctx, ping_interval=20, ping_timeout=20) as ws:
+                 print("[WS] Da ket noi WebSocket nhan lenh khan (< 5 giay)!")
+                 while not self._stop.is_set():
+                     try:
+                         raw = await asyncio.wait_for(ws.recv(), timeout=30.0)
+                     except asyncio.TimeoutError:
+                         continue
+                     msg = json.loads(raw)
+                     self.handle_remote_command(msg)
+                     if msg.get("command_id"):
+                         await ws.send(json.dumps({"type": "ack", "command_id": msg["command_id"]}))
             except Exception as e:
                 print(f"[WS] Mat ket noi WebSocket ({e}), thu lai sau 5s...")
                 self.refresh_access_token()
