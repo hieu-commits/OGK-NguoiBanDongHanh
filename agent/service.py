@@ -169,13 +169,15 @@ class OGKAgentCore:
         parsed = urlparse(self.server_url)
         verify: Any = True
         if parsed.scheme == "https":
-            pin = load_pinned_sha256()
+            host = (parsed.hostname or "").lower()
+            is_render = host.endswith(".onrender.com")
+            pin = None if is_render else load_pinned_sha256()
             ca_path = BASE_DIR / "certs" / "ca.crt"
             if pin:
                 ok = verify_server_cert_pin(parsed.hostname or "127.0.0.1", parsed.port or 443, pin, ca_path)
                 if not ok:
                     raise RuntimeError("Certificate Pinning FAILED: chung chi server khong khop pin SHA-256!")
-            verify = create_pinned_ssl_context(ca_path)
+                verify = create_pinned_ssl_context(ca_path)
         return httpx.Client(base_url=self.server_url, verify=verify, timeout=10.0)
 
     def enroll(self, code: str, device_name: str = "PC-Cua-Con") -> dict[str, Any]:
@@ -495,7 +497,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="OGK-Agent (Windows Service / Console Mode)")
     parser.add_argument("--console", action="store_true", help="Chay che do console de test nhanh")
     parser.add_argument("--enroll", type=str, help="Ma ghep doi 8 ky tu tu App Phu huynh")
-    parser.add_argument("--device-name", default="PC-Phong-hoc")
+    parser.add_argument("--device-name", default=os.environ.get("COMPUTERNAME", "PC-Cua-Con"))
     parser.add_argument("--server", default=os.environ.get("OGK_SERVER_URL", "https://127.0.0.1:8443"))
     parser.add_argument("--dns-port", type=int, default=53)
     parser.add_argument("--strict-tray", action="store_true", help="Bat F5: tu dung neu Tray UI khong hien thi")

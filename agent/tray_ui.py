@@ -1,4 +1,4 @@
-"""OGK-Agent Tray UI (chay trong phien nguoi dung Windows - vuot Session 0 Isolation).
+﻿"""OGK-Agent Tray UI (chay trong phien nguoi dung Windows - vuot Session 0 Isolation).
 - NT1: Bieu tuong khay he thong luon hien thi, thong bao khi khoi dong.
 - NT3: Hop thoai 'Xin them gio' va 'Con nghi trang nay bi chan nham'.
 - NT4: Hien thi cua so giai thich ro ly do & ai dat luat khi chan app/web.
@@ -24,7 +24,7 @@ from agent.config import get_data_dir
 
 
 class OGKTrayApp:
-    def __init__(self, ipc_port: int = 18765, server_url: str = "https://127.0.0.1:8443") -> None:
+    def __init__(self, ipc_port: int = 18765, server_url: str = "https://ogk-nguoibandonghanh.onrender.com") -> None:
         self.ipc_url = f"http://127.0.0.1:{ipc_port}"
         self.server_url = server_url.rstrip("/")
         self.token_path = get_data_dir() / "ipc_token.txt"
@@ -111,8 +111,7 @@ class OGKTrayApp:
             res = self._ipc_get("/ipc/status")
             if res:
                 self.state = res.get("state", {})
-                if self.state.get("server_url"):
-                    self.server_url = str(self.state["server_url"]).rstrip("/")
+                # Giữ server_url theo cấu hình demo, không để IPC ghi đè về URL cũ
                 rem_min = self.state.get("remaining_sec", 0) // 60
                 if icon is not None:
                     icon.title = f"Người Bạn Đồng Hành — Còn {rem_min} phút hôm nay (Đang chạy công khai)"
@@ -166,3 +165,4 @@ class OGKTrayApp:
 
 if __name__ == "__main__":
     OGKTrayApp().run()
+
